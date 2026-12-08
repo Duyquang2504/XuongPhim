@@ -1,0 +1,37 @@
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  z-index: 200;
+  background: var(--red);
+  padding: 10px;
+}
+
+.skip-link:focus {
+  top: 10px;
+}
+
+.description h2 {
+  font-size: 20px;
+  color: #eee;
+}
+
+.watch-controls {
+  margin-top: 15px;
+}
+
+.watch-controls .actions {
+  margin: 0;
+}
+
+nav.pager {
+  color: inherit;
+}
+
+.demo-notice {
+  padding: 8px 5%;
+  text-align: center;
+  background: #30202a;
+  color: #f6c2c7;
+  font-size: 13px;
+}

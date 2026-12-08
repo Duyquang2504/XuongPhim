@@ -1,0 +1,10 @@
+node_modules
+.next
+.npm-cache
+.env*
+dist
+legacy
+.openai
+test-results
+playwright-report
+*.tsbuildinfo

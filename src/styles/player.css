@@ -1,0 +1,95 @@
+.detail {
+  display:grid;
+  grid-template-columns:240px 1fr;
+  gap:36px;
+  margin:30px 0;
+}
+
+.detail-cover {
+  width:100%;
+  border-radius:12px;
+  aspect-ratio:2/3;
+  object-fit:cover;
+  background:var(--panel);
+}
+
+.detail h1 {
+  font-size:40px;
+  line-height:1.2;
+  margin:8px 0;
+}
+
+.detail .description {
+  color:#bbb;
+  max-width:850px;
+}
+
+.facts {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:20px 0;
+}
+
+.chip {
+  padding:5px 10px;
+  border:1px solid var(--line);
+  border-radius:5px;
+  font-size:14px;
+  color:#bbb;
+}
+
+.player {
+  aspect-ratio:16/9;
+  background:#050506;
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:20px;
+}
+
+.player iframe {
+  width:100%;
+  height:100%;
+  border:0;
+}
+
+.player .notice {
+  height:100%;
+  display:grid;
+  place-content:center;
+  border:0;
+}
+
+.servers {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:20px 0;
+}
+
+.selected {
+  background:var(--red)!important;
+  border-color:var(--red)!important;
+  color:white!important;
+}
+
+.episodes {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:20px 0;
+}
+
+.episodes .btn {
+  padding:8px 16px;
+  min-width:60px;
+}
+
+.watch-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  flex-wrap:wrap;
+}

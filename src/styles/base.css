@@ -1,0 +1,46 @@
+:root {
+  color-scheme:dark;
+  --bg:#101113;
+  --panel:#1b1d21;
+  --muted:#a6a8af;
+  --red:#f04452;
+  --line:#2b2d33;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:#f4f4f6;
+  font:16px/1.6 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+a {
+  color:inherit;
+  text-decoration:none;
+}
+
+button,input,select {
+  font:inherit;
+}
+
+button,a,input,select {
+  -webkit-tap-highlight-color:transparent;
+}
+
+button {
+  cursor:pointer;
+}
+
+button:disabled {
+  opacity:.4;
+  cursor:default;
+}
+
+:focus-visible {
+  outline:2px solid var(--red);
+  outline-offset:4px;
+}
