@@ -1,3 +1,4 @@
+import { AccountProvider } from "@/components/account/account-provider";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Header } from "@/components/layout/header";
@@ -34,7 +35,7 @@ export default function RootLayout({
         <a className="skip-link" href="#main">
           Đến nội dung chính
         </a>
-        <FavoritesProvider>
+        <AccountProvider><FavoritesProvider>
           <Suspense fallback={<header className="bar">Xưởng Phim</header>}>
             <Header />
           </Suspense>
@@ -45,7 +46,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
-        </FavoritesProvider>
+        </FavoritesProvider></AccountProvider>
       </body>
     </html>
   );

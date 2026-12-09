@@ -157,3 +157,6 @@ Deploy dưới dạng ứng dụng Next.js trên Vercel hoặc máy chủ Node.j
 Pipeline Cloudflare Worker cũ trong `dist` không còn là bản build hiện hành. `.openai/hosting.json` được giữ làm thông tin tham chiếu; không có cấu hình adapter Cloudflare hoặc triển khai Sites mới trong lần chuyển đổi này. Chưa publish bản Next.js lên hosting.
 
 Tài liệu tham khảo: [Next.js App Router](https://nextjs.org/docs/app), [Route Handlers](https://nextjs.org/docs/app/api-reference/file-conventions/route).
+# Đăng nhập và tiếp tục xem
+
+Xem [SUPABASE_SETUP.md](SUPABASE_SETUP.md) để bật đăng nhập Google và lưu tiến độ bằng Supabase trên Vercel.

@@ -32,7 +32,7 @@ export function createFixtureServer() {
       server_data: [0, 1].map(episode => ({
         name: `Tập ${episode + 1}`, slug: String(episode + 1),
         link_embed: `${origin}/player/${server}/${episode}`,
-        link_m3u8: '',
+        link_m3u8: url.pathname === '/phim/progress-demo' ? `${origin}/test-stream.m3u8` : '',
       })),
     }));
     if (url.pathname === '/the-loai') return json({ status: 'success', data: { items: [

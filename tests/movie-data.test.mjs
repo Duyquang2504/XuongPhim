@@ -21,7 +21,7 @@ test('normalizes upstream metadata, episode links and HTML descriptions', () => 
 
 test('malformed and missing API fields do not break rendering', () => {
   assert.deepEqual(normalizeList(null), { items: [], totalPages: null });
-  assert.deepEqual(normalizeMovie({ episodes: [null, { server_data: [null] }] }).servers[1].episodes, [{ name: 'Tập 1', embedUrl: '' }]);
+  assert.deepEqual(normalizeMovie({ episodes: [null, { server_data: [null] }] }).servers[1].episodes, [{ name: 'Tập 1', embedUrl: '', hlsUrl: '' }]);
   assert.deepEqual(normalizeList({ items: [null, {}, { slug: 'ok' }], pagination: { totalPages: '3' } }).items.map(m => m.slug), ['ok']);
   assert.equal(normalizeList({ data: { params: { pagination: { totalItems: 49, totalItemsPerPage: 24 } } } }).totalPages, 3);
 });
@@ -36,6 +36,7 @@ test('KKPhim detail combines top-level episodes with movie metadata', () => {
     { server_name: 'Vietsub', server_data: [{ name: 'Full', link_embed: 'https://player.example/full', link_m3u8: 'https://cdn.example/full.m3u8' }] },
   ] });
   assert.equal(movie.servers[0].name, 'Vietsub');
+  assert.equal(movie.servers[0].episodes[0].hlsUrl, 'https://cdn.example/full.m3u8');
   assert.equal(movie.servers[0].episodes[0].embedUrl, 'https://player.example/full');
   assert.equal(normalizeDetail({ status: true }), null);
   assert.equal(normalizeDetail({ movie: [] }), null);

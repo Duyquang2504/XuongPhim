@@ -1,6 +1,7 @@
 "use client";
 import Link from 'next/link';
 import Form from 'next/form';
+import { AccountButton } from '@/components/account/account-provider';
 import { usePathname, useSearchParams } from 'next/navigation';
 const links = [['/', 'Khám phá'], ['/danh-sach/phim-bo', 'Phim bộ'], ['/danh-sach/phim-le', 'Phim lẻ'], ['/danh-sach/hoat-hinh', 'Hoạt hình'], ['/yeu-thich', 'Yêu thích']];
 export function Header() {
@@ -32,6 +33,7 @@ export function Header() {
           />
           <button aria-label="Tìm kiếm">⌕</button>
         </Form>
+        <AccountButton />
       </div>
     </header>
   );

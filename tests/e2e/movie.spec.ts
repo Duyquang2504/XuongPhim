@@ -78,7 +78,7 @@ test('empty results and upstream errors have useful UI', async ({ page }) => {
   await page.goto('/tim-kiem?q=rong');
   await expect(page.getByRole('heading', { name: 'Không tìm thấy phim' })).toBeVisible();
   await page.goto('/tim-kiem?q=loi-api');
-  await expect(page.getByRole('alert')).toContainText('Chưa tải được phim');
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Chưa tải được phim');
   await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
 });
 

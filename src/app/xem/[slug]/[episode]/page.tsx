@@ -36,7 +36,7 @@ export default async function Watch({ params, searchParams }: Props) {
         </div>
         <Link className="btn" href={`/phim/${slug}`}>Thông tin phim</Link>
       </div>
-      <VideoPlayer url={current?.embedUrl || ''} title={`Xem ${movie.title} - ${current?.name || ''}`} />
+      <VideoPlayer progress={{ movie_slug: movie.slug, title: movie.title, episode, server, episode_name: current?.name || "" }} hlsUrl={current?.hlsUrl} url={current?.embedUrl || ''} title={`Xem ${movie.title} - ${current?.name || ''}`} />
       <div className="watch-top watch-controls">
         <p className="subline">Nếu phim không phát, hãy chọn server khác bên dưới.</p>
         <div className="actions">

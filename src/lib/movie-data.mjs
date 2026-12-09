@@ -49,7 +49,7 @@ export function normalizeMovie(input, fallbackSlug = '', options = {}) {
       return { name: text(s.server_name || s.name) || `Server ${i + 1}`,
         episodes: Array.isArray(items) ? items.map((rawEpisode, j) => {
           const e = object(rawEpisode);
-          return { name: text(e.name) || `Tập ${j + 1}`, embedUrl: safeUrl(e.link_embed) };
+          return { name: text(e.name) || `Tập ${j + 1}`, embedUrl: safeUrl(e.link_embed), hlsUrl: safeUrl(e.link_m3u8) };
         }) : [] };
     }) : [],
   };
