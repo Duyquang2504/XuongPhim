@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useAccount } from '@/components/account/account-provider';
 import { getSupabase } from '@/lib/supabase';
 import { MovieImage } from '@/components/movies/movie-image';
+import { PosterPlay } from '@/components/movies/poster-play';
 import { normalizeDetail } from '@/lib/movie-data.mjs';
 
 export type WatchProgress = {
@@ -38,6 +39,7 @@ function ContinueCard({ row, onRemove }: { row: WatchProgress; onRemove: (slug: 
     <Link className="continue-link" href={`/xem/${row.movie_slug}/${row.episode}?server=${row.server}`}>
       <span className="poster">
         <MovieImage src={poster?.slug === row.movie_slug ? poster.url : ''} alt={row.title} />
+        <PosterPlay />
         <span className="quality">Đang xem</span>
         <span className="episode">{row.episode_name}</span>
       </span>
@@ -46,6 +48,42 @@ function ContinueCard({ row, onRemove }: { row: WatchProgress; onRemove: (slug: 
     <button className="continue-remove" aria-label={`Xóa ${row.title} khỏi tiếp tục xem`} title="Xóa khỏi danh sách" aria-busy={removing} disabled={removing} onClick={() => void remove()}><span aria-hidden="true">{removing ? '…' : '×'}</span></button>
     {removeError && <p className="continue-remove-error" role="alert">{removeError}</p>}
   </article>;
+}
+function ContinueSlider({ rows, onRemove }: { rows: WatchProgress[]; onRemove: (slug: string) => Promise<void> }) {
+  const id = useId();
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start:true, end:true, overflow:false });
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const update = () => setEdges({
+      start:track.scrollLeft <= 2,
+      end:track.scrollLeft + track.clientWidth >= track.scrollWidth - 2,
+      overflow:track.scrollWidth > track.clientWidth + 2,
+    });
+    const observer = new ResizeObserver(update);
+    observer.observe(track);
+    for (const card of track.children) observer.observe(card);
+    track.addEventListener('scroll', update, { passive:true });
+    return () => { observer.disconnect(); track.removeEventListener('scroll', update); };
+  }, [rows.length]);
+  const move = (direction: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({ left:direction * track.clientWidth, behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  };
+  return <div className="shelf-slider continue-slider">
+    <div className="shelf-track continue-track" id={id} ref={trackRef} role="group" aria-label="Danh sách tiếp tục xem" tabIndex={0} onKeyDown={event => {
+      if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault(); move(event.key === 'ArrowRight' ? 1 : -1);
+    }}>
+      {rows.map(row => <div className="shelf-slide" key={row.movie_slug}><ContinueCard row={row} onRemove={onRemove} /></div>)}
+    </div>
+    {edges.overflow && <div className="shelf-controls continue-controls" role="group" aria-label="Điều khiển tiếp tục xem">
+      <button type="button" aria-label="Phim trước trong tiếp tục xem" aria-controls={id} disabled={edges.start} onClick={() => move(-1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg></button>
+      <button type="button" aria-label="Phim tiếp theo trong tiếp tục xem" aria-controls={id} disabled={edges.end} onClick={() => move(1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg></button>
+    </div>}
+  </div>;
 }
 export function ContinueWatching() {
   const { user } = useAccount();
@@ -80,6 +118,6 @@ export function ContinueWatching() {
   return <section className="continue-section" aria-label="Tiếp tục xem">
     <div className="section-head"><h2>Tiếp tục xem</h2></div>
     {!current ? <p role="status">Đang tải lịch sử xem…</p> : current.error ? <p role="status">Chưa tải được lịch sử xem. Vui lòng tải lại trang.</p> : !current.rows.length ? <p className="subline">Phim bạn đang xem sẽ xuất hiện ở đây.</p> :
-      <div className="grid continue-grid">{current.rows.map(row => <ContinueCard key={`${user.id}:${row.movie_slug}`} row={row} onRemove={removeMovie} />)}</div>}
+      <ContinueSlider key={user.id} rows={current.rows} onRemove={removeMovie} />}
   </section>;
 }

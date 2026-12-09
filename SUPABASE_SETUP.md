@@ -43,6 +43,19 @@ Không dùng secret key hay service_role key. Hai giá trị public ở trên đ
 
 ## 4. Kiểm tra thật
 
+### Khi local đăng nhập được nhưng production không được
+
+Với domain hiện tại, trong **Authentication → URL Configuration** đặt:
+
+- Site URL: `https://xuongphimreal.vercel.app`
+- Redirect URLs: thêm chính xác `https://xuongphimreal.vercel.app/auth/callback` và giữ callback localhost đang dùng.
+
+Nếu sau khi chọn Google, URL trở thành `https://xuongphimreal.vercel.app/?code=...`, mã đã quay về trang chủ thay vì callback. Ứng dụng có xử lý dự phòng để chuyển mã sang `/auth/callback` cùng domain và hoàn tất PKCE. Vẫn cần cấu hình Redirect URLs đúng, đặc biệt khi dùng preview hoặc domain khác: mã xác minh được lưu theo origin và không chuyển được giữa localhost, preview và production.
+
+Trong Google Cloud, Authorized redirect URI là callback **Supabase** (`https://PROJECT.supabase.co/auth/v1/callback`), còn `/auth/callback` của website nằm trong danh sách Redirect URLs **Supabase**. Nếu Google hiện `redirect_uri_mismatch`, kiểm tra URI ở Google Cloud; nếu `access_denied` khi ứng dụng còn Testing, kiểm tra Test users.
+
+Sau khi đổi biến `NEXT_PUBLIC_SUPABASE_URL` hoặc `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` trên Vercel, cần Redeploy. Các biến này được đưa vào mã JavaScript lúc build. Không gửi mã `code`, token hoặc client secret khi báo lỗi.
+
 1. Đăng nhập Google trên domain production, kiểm tra tên tài khoản và nút Đăng xuất.
 2. Mở phim có HLS, phát tới khoảng 04:50 rồi tạm dừng. Về trang chủ: mục Tiếp tục xem phải hiện phim/tập và thời gian.
 3. Mở lại phim: trình phát nhảy tới thời điểm đã lưu. Đăng nhập cùng tài khoản trên thiết bị khác để kiểm tra đồng bộ.

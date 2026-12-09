@@ -50,7 +50,7 @@ nav a.active {
 .search {
   margin-left:auto;
   display:flex;
-  background:#16243a;
+  background:transparent;
   border:1px solid #25364d;
   border-radius:9px;
   overflow:hidden;
@@ -65,6 +65,11 @@ nav a.active {
   padding:9px 12px;
   color:white;
   font-size:14px;
+}
+
+.search input::placeholder {
+  color:#fff;
+  opacity:1;
 }
 
 .search button {

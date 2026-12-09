@@ -12,6 +12,7 @@
     "dev:demo": "node scripts/dev-demo.mjs",
     "test": "node --test --test-isolation=none tests/*.test.mjs",
     "test:e2e": "playwright test",
+    "ui:compare": "node scripts/compare-ui.mjs",
     "check": "npm run lint && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {

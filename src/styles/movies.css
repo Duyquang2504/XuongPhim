@@ -142,9 +142,11 @@
 }
 
 .poster img {
+  display:block;
   height:100%;
   width:100%;
   object-fit:cover;
+  transform:scale(1);
   transition:transform .3s;
 }
 
@@ -153,7 +155,7 @@
 }
 
 .poster:after {
-  content:'▶';
+  content:'';
   display:grid;
   place-items:center;
   position:absolute;
@@ -167,6 +169,36 @@
 
 .poster:hover:after {
   opacity:1;
+}
+
+.card-play {
+  position:absolute;
+  top:50%;
+  left:50%;
+  z-index:4;
+  display:grid;
+  place-items:center;
+  width:48px;
+  height:48px;
+  border:1px solid #ffffff80;
+  border-radius:50%;
+  background:#080f1c99;
+  color:#fff;
+  opacity:0;
+  transform:translate(-50%,-50%) scale(.94);
+  pointer-events:none;
+  transition:opacity .3s ease,transform .3s ease,background-color .4s cubic-bezier(.2,.65,.3,1),color .4s ease,border-color .4s ease;
+}
+.card-play svg { display:block; width:24px; height:24px; }
+.poster:hover .card-play, .poster:focus-visible .card-play {
+  opacity:1;
+  transform:translate(-50%,-50%) scale(1);
+  pointer-events:auto;
+}
+.card-play:hover, .poster:focus-visible .card-play {
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--bg);
 }
 
 .quality {
@@ -196,6 +228,27 @@
   position:absolute;
   inset:70% 0 0;
   background:linear-gradient(transparent,#000b);
+}
+
+/* Keep the permanent bottom shade above the image throughout its zoom transition. */
+.card:not(.anime-card):not(.cinema-card) .poster {
+  isolation:isolate;
+}
+.card:not(.anime-card):not(.cinema-card) .poster img {
+  position:relative;
+  z-index:0;
+}
+.card:not(.anime-card):not(.cinema-card) .poster:before {
+  z-index:1;
+  pointer-events:none;
+}
+.card:not(.anime-card):not(.cinema-card) .poster:after {
+  z-index:2;
+  pointer-events:none;
+  transition:opacity .28s ease;
+}
+.card:not(.anime-card):not(.cinema-card) .poster :is(.quality,.episode) {
+  z-index:3;
 }
 
 .card h3 {

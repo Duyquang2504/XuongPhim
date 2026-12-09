@@ -68,7 +68,7 @@ header .bar { flex-wrap:wrap; }
   .mobile-search-toggle svg { width:21px; height:21px; }
   .account-control { grid-column:4; grid-row:1; justify-self:end; }
   .search-open .bar > :not(.search) { display:none; }
-  .search-open .bar .search { display:flex; align-items:center; grid-column:1 / -1; grid-row:1; width:100%; min-width:0; max-width:none; height:44px; margin:0; border-color:var(--accent); background:var(--header); }
+  .search-open .bar .search { display:flex; align-items:center; grid-column:1 / -1; grid-row:1; width:100%; min-width:0; max-width:none; height:44px; margin:0; border-color:var(--accent); }
   .search-open .search input { flex:1; width:0; height:100%; padding:0 8px; line-height:normal; font-size:16px; }
   .search-open .search button { display:grid; place-items:center; flex:0 0 44px; width:44px; height:42px; padding:0; color:var(--text); }
   .search-open .search .search-close { display:grid; place-items:center; padding:0; }

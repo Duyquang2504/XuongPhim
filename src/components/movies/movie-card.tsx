@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Movie } from '@/types/movie';
 import { MovieImage } from './movie-image';
+import { PosterPlay } from './poster-play';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { episodeStatus } from '@/lib/movie-data.mjs';
 import { cinemaTicketPath } from '@/lib/card-shapes';
@@ -16,6 +17,7 @@ export function MovieCard({ movie, variant = 'default' }: { movie: Movie; varian
     <article className={`card${variant === 'anime' ? ' anime-card' : variant === 'cinema' ? ' cinema-card' : ''}`}>
       <Link className="poster" href={href}>
         <MovieImage src={variant === 'cinema' ? movie.backdropUrl || movie.posterUrl : movie.posterUrl} alt={title} />
+        <PosterPlay />
         {variant === 'cinema' && <svg className="cinema-poster-outline" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d={cinemaTicketPath} vectorEffect="non-scaling-stroke" /></svg>}
         {variant === 'anime' && <svg className="anime-poster-outline" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
           <path className="anime-outline-left" d="M .05 .005 Q 0 0 0 .04 V .96 Q 0 1 .05 1 H .95 Q 1 1 1 .96 V .13 Q 1 .094 .95 .09 Z" vectorEffect="non-scaling-stroke" />
@@ -36,7 +38,7 @@ export function MovieCard({ movie, variant = 'default' }: { movie: Movie; varian
         <FavoriteButton movie={movie} compact />
       </div>
       {variant !== 'default' && movie.categories.length > 0 && <div className="anime-card-genres" aria-label="Thể loại">
-        {movie.categories.slice(0, 3).map(category => <span key={category}>{category}</span>)}
+        {movie.categories.slice(0, 3).map(category => <span key={category} title={category}>{category}</span>)}
       </div>}
     </article>
   );

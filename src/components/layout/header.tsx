@@ -14,6 +14,7 @@ const scrollSnapshot = () => window.scrollY > 32;
 const serverScrollSnapshot = () => false;
 export function Header() {
   const pathname = usePathname();
+  const overlayHeader = pathname === '/' || pathname.startsWith('/phim/');
   const query = useSearchParams().get('q') || '';
   const [panel, setPanel] = useState<'account' | 'navigation' | 'search' | null>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -36,7 +37,7 @@ export function Header() {
     return () => { if (focusFrame !== null) cancelAnimationFrame(focusFrame); document.removeEventListener('pointerdown', onPointer); document.removeEventListener('keydown', onKey); };
   }, [panel]);
   return (
-    <header ref={headerRef} className={`site-header${pathname === '/' ? ' header-home' : ''}${scrolled ? ' is-scrolled' : ''}${panel === 'search' ? ' search-open' : ''}`}>
+    <header ref={headerRef} className={`site-header${pathname === '/' ? ' header-home' : ''}${overlayHeader ? ' header-overlay' : ''}${scrolled ? ' is-scrolled' : ''}${panel === 'search' ? ' search-open' : ''}`}>
       <div className="bar">
         <button className="mobile-menu-toggle" aria-label={panel === 'navigation' ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'} aria-expanded={panel === 'navigation'} aria-controls="mobile-navigation" onClick={() => setPanel(panel === 'navigation' ? null : 'navigation')}>
           {panel === 'navigation' ? <span aria-hidden="true">×</span> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>}

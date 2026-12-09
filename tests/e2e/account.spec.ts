@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const owner = '11111111-1111-4111-8111-111111111111';
-async function mockAccount(page: Page, failRead = false, options: { position?: number; duration?: number; failDelete?: boolean } = {}) {
+async function mockAccount(page: Page, failRead = false, options: { position?: number; duration?: number; failDelete?: boolean; historyCount?: number } = {}) {
   const row = { user_id: owner, movie_slug: 'progress-demo', title: 'Phim đang xem', episode: 0, server: 0, episode_name: 'Tập 1', position: 290, duration: 900, completed: false };
   let stored = { ...row, position: options.position ?? row.position, duration: options.duration ?? row.duration };
   let deleted = false;
@@ -44,7 +44,8 @@ async function mockAccount(page: Page, failRead = false, options: { position?: n
       }
       if (failRead) return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ message: 'Test unavailable' }) });
       const single = request.headers().accept?.includes('object');
-      return route.fulfill({ contentType: 'application/json', body: JSON.stringify(single ? stored : stored.completed || deleted ? [] : [stored]) });
+      const rows = Array.from({ length:options.historyCount ?? 1 }, (_, index) => index === 0 ? stored : { ...stored, movie_slug:`progress-demo-${index}`, title:`Phim đang xem ${index + 1}` });
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify(single ? stored : stored.completed || deleted ? [] : rows) });
     }
     return route.fulfill({ status: 400, contentType: 'application/json', body: '{}' });
   });
@@ -71,7 +72,9 @@ test('account history links to the saved episode and clears on sign out', async 
   await expect(avatar).toHaveAttribute('aria-expanded', 'false');
   await expect(avatar).toBeFocused();
   const card = page.locator('.continue-card');
-  await expect(card.getByRole('img', { name: 'Phim đang xem' })).toBeVisible();
+  await card.scrollIntoViewIfNeeded();
+  await expect(page.locator('.continue-controls')).toHaveCount(0);
+  await expect(card.getByRole('img', { name: 'Phim đang xem' })).toBeVisible({ timeout:15000 });
   await expect(card.locator('img')).toHaveJSProperty('naturalWidth', 400);
   await expect(card.locator('.continue-time')).toHaveCount(0);
   await expect(page.getByRole('link', { name: /Phim đang xem/ })).toHaveAttribute('href', '/xem/progress-demo/0?server=0');
@@ -81,6 +84,46 @@ test('account history links to the saved episode and clears on sign out', async 
   await expect(page.getByRole('region', { name: 'Tiếp tục xem' })).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('region', { name: 'Tiếp tục xem' })).toHaveCount(0);
+});
+
+test('continue watching slides on phones, tablets and desktops only when needed', async ({ page }, testInfo) => {
+  test.setTimeout(60000);
+  const options = { historyCount:20 };
+  await mockAccount(page, false, options);
+  await page.goto('/');
+  const section = page.getByRole('region', { name:'Tiếp tục xem', exact:true });
+  const track = section.locator('.continue-track');
+  await expect(section.locator('.continue-card')).toHaveCount(20);
+  for (const width of [390, 834, 1440]) {
+    await page.setViewportSize({ width, height:900 });
+    await track.evaluate(element => element.scrollTo({ left:0, behavior:'instant' }));
+    const next = section.getByRole('button', { name:'Phim tiếp theo trong tiếp tục xem', exact:true });
+    const controls = section.locator('.continue-controls');
+    const touch = await page.evaluate(() => matchMedia('(hover:none), (pointer:coarse)').matches);
+    if (touch) {
+      await expect(controls).toBeHidden();
+      await track.evaluate(element => element.scrollBy({ left:element.clientWidth, behavior:'instant' }));
+    } else {
+      await page.locator('header .logo').focus();
+      await page.mouse.move(0, 0);
+      await expect(controls).toHaveCSS('opacity', '0');
+      await section.locator('.shelf-slider').hover();
+      await expect(controls).toHaveCSS('opacity', '1');
+      await expect(next).toBeEnabled();
+      await next.click();
+    }
+    await expect.poll(() => track.evaluate(element => element.scrollLeft)).toBeGreaterThan(20);
+    await expect(controls.locator('button').first()).toBeEnabled();
+    await track.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect.poll(() => track.evaluate(element => element.scrollLeft)).toBeLessThanOrEqual(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)).toBe(false);
+    await section.screenshot({ path:testInfo.outputPath(`continue-${width}.png`) });
+  }
+  options.historyCount = 1;
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(section.locator('.continue-card')).toHaveCount(1);
+  await expect(section.locator('.continue-controls')).toHaveCount(0);
 });
 
 test('HLS resumes at 4:50, saves on pause and hides completed movies', async ({ page }) => {
@@ -151,7 +194,8 @@ test('history errors and invalid OAuth callbacks show useful messages', async ({
   await expect(page.getByRole('heading', { name: /Đăng nhập chưa hoàn tất/ })).toBeVisible();
 });
 
-test('OAuth callback exchanges its code once and returns to the home page', async ({ page }) => {
+for (const callbackPath of ['/auth/callback?code=test-code', '/?code=test-code']) {
+test(`OAuth return ${callbackPath} exchanges its code once and returns to the home page`, async ({ page }) => {
   let exchanges = 0;
   await mockAccount(page);
   await page.addInitScript(() => localStorage.setItem('sb-test-project-auth-token-code-verifier', JSON.stringify('test-verifier')));
@@ -165,11 +209,12 @@ test('OAuth callback exchanges its code once and returns to the home page', asyn
       user: { id: owner, aud: 'authenticated', email: 'test@example.com', app_metadata: {}, user_metadata: { full_name: 'Người xem thử' }, created_at: new Date().toISOString() },
     }) });
   });
-  await page.goto('/auth/callback?code=test-code');
+  await page.goto(callbackPath);
   await expect(page).toHaveURL('http://localhost:3100/');
   await expect(page.getByRole('button', { name: 'Mở menu tài khoản', exact: true })).toBeVisible();
   expect(exchanges).toBe(1);
 });
+}
 
 test('account menu navigates to watching and favorites, and closes outside', async ({ page }) => {
   await mockAccount(page);

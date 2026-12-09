@@ -144,6 +144,18 @@ npm start
 
 Deploy dưới dạng ứng dụng Next.js trên Vercel hoặc máy chủ Node.js. Cấu hình có `output: 'standalone'` cho đóng gói server. Nếu tự chạy `.next/standalone/server.js`, cần copy `.next/static` vào `.next/standalone/.next/static` (và `public` nếu sau này thêm thư mục này).
 
+### Đối chiếu giao diện local và deploy
+
+Chạy local, rồi mở terminal khác:
+
+```powershell
+npm run ui:compare -- http://localhost:3000 https://xuongphimreal.vercel.app
+```
+
+Lệnh dùng cùng Chromium, viewport 390/1366/1920 × 900 và device scale 1 để đo font, header, banner, nút và thẻ phim. Ảnh chụp cùng báo cáo CSS nằm ở `test-results/ui-comparison/`. `changes: {}` nghĩa là các thuộc tính được đo khớp nhau; không phải kiểm tra mọi trạng thái hay mọi điểm ảnh. Nội dung phim thay đổi cũng có thể làm chiều cao khác nhau. Có thể truyền thêm URL thứ ba để so sánh cả dev, production local và deploy trong cùng lần chạy.
+
+Khi đối chiếu bằng mắt trên cùng máy, đặt zoom cả hai địa chỉ về 100% bằng `Ctrl+0`, dùng cùng kích thước cửa sổ và cùng trạng thái DevTools. Zoom có thể được lưu riêng cho từng địa chỉ. Nếu vẫn khác, thử tải lại bằng `Ctrl+Shift+R` và kiểm tra bản deploy có đúng commit đang chạy local. Deploy dùng `npm ci` theo lockfile; không sửa kích thước riêng theo hostname hoặc môi trường để bù chênh lệch chưa xác định.
+
 ### Vercel
 
 `vercel.json` chọn Next.js, cài bằng `npm ci` và kiểm tra TypeScript trước build. `.vercelignore` loại bản build cũ, mã legacy, cache và file `.env` khỏi gói upload CLI. Metadata tự lấy production domain từ Vercel nếu không cấu hình `SITE_URL`.

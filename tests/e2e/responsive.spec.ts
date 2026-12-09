@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 for (const width of [320, 390, 600, 768, 1024, 1366, 1920, 2560]) {
-  test(`pages fit a ${width}px display`, async ({ page }) => {
+  test(`pages fit a ${width}px display`, async ({ page }, testInfo) => {
     test.setTimeout(60000);
     await page.setViewportSize({ width, height: 900 });
     for (const route of ['/', '/danh-sach/phim-bo', '/phim/dem-dien-anh', '/xem/dem-dien-anh/0', '/yeu-thich']) {
@@ -16,7 +16,46 @@ for (const width of [320, 390, 600, 768, 1024, 1366, 1920, 2560]) {
       expect(dimensions.header, `header wraps at ${width}px`).toBeLessThanOrEqual(80);
       if (route === '/') {
         const banner = await page.locator('.hero-carousel').boundingBox();
-        expect(banner!.height).toBeGreaterThanOrEqual(900);
+        if (width <= 760) {
+          expect(banner!.height).toBeLessThan(800);
+          expect(banner!.height).toBeGreaterThanOrEqual(480);
+        } else expect(banner!.height).toBeGreaterThanOrEqual(900);
+      }
+      if (route === '/phim/dem-dien-anh') {
+        await expect(page.locator('header')).toHaveClass(/header-overlay/);
+        await expect(page.locator('header')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+        const sidebar = (await page.locator('.detail-poster-column:visible').boundingBox())!;
+        const heading = (await page.locator('.detail-heading:visible').boundingBox())!;
+        const summary = (await page.locator('.detail-summary:visible').boundingBox())!;
+        const tabs = (await page.locator('.detail-tabs-column:visible').boundingBox())!;
+        const banner = (await page.locator('.detail-banner:visible').boundingBox())!;
+        const synopsis = (await page.locator('.detail-synopsis:visible').boundingBox())!;
+        if (width <= 600) {
+          expect(sidebar.y).toBeLessThan(banner.y + banner.height);
+          expect(Math.abs(sidebar.x + sidebar.width / 2 - width / 2)).toBeLessThan(2);
+          expect(heading.y).toBeGreaterThanOrEqual(sidebar.y + sidebar.height);
+        } else {
+          expect(heading.y).toBeLessThan(banner.y + banner.height);
+          expect(heading.x + heading.width).toBeLessThan(sidebar.x);
+          expect(Math.abs(sidebar.y - heading.y)).toBeLessThan(2);
+        }
+        await expect(page.locator('.detail-breadcrumb')).toHaveCount(0);
+        await expect(page.locator('.detail-facts-panel, .detail-release-status')).toHaveCount(0);
+        expect(synopsis.y).toBeGreaterThanOrEqual(sidebar.y + sidebar.height);
+        if (width > 900) {
+          expect(Math.abs(synopsis.x - sidebar.x)).toBeLessThan(2);
+          expect(Math.abs(summary.x - heading.x)).toBeLessThan(2);
+          expect(Math.abs(tabs.x - heading.x)).toBeLessThan(2);
+          expect(tabs.y).toBeGreaterThanOrEqual(summary.y + summary.height);
+        } else {
+          expect(summary.y).toBeGreaterThanOrEqual(Math.max(sidebar.y + sidebar.height, heading.y + heading.height) - 1);
+          expect(tabs.y).toBeGreaterThanOrEqual(summary.y + summary.height);
+        }
+        if ([390, 768, 1366].includes(width)) {
+          await page.screenshot({ path:testInfo.outputPath('detail-layout.png'), fullPage:true });
+        }
+        await page.evaluate(() => window.scrollTo(0, 200));
+        await expect(page.locator('header')).toHaveClass(/is-scrolled/);
       }
     }
   });

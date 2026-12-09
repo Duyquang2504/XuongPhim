@@ -53,6 +53,7 @@ export function createFixtureServer() {
     if (url.pathname === '/phim/khong-ton-tai') return json({ status: false, msg: 'Not found' }, 404);
     if (url.pathname.startsWith('/phim/')) {
       const slug = url.pathname.split('/').at(-1);
+      if (slug === 'long-description') return json({ status:true, movie:{ ...movie(slug), content:`<p>${'Một hành trình khám phá những bí mật của thành phố và những con người cùng nhau vượt qua thử thách. '.repeat(12)}</p>` }, episodes });
       const season = slug.match(/^vu-tru-thu-nghiem-phan-([1-5])$/)?.[1];
       if (season) return json({ status: true, movie: seriesPart(Number(season)), episodes });
       const titles = { 'hanh-trinh-moi': 'Hành trình mới', 'phia-sau-anh-den': 'Phía sau ánh đèn', 'ngay-tro-ve': 'Ngày trở về', 'chuyen-dem': 'Chuyện đêm' };
@@ -66,6 +67,10 @@ export function createFixtureServer() {
         params: { pagination: { totalItems: 5, totalItemsPerPage: 64, totalPages: 1, currentPage: 1 } },
       } });
       if (keyword === 'loi-api') return json({ message: 'Fixture failure' }, 503);
+      if (keyword === 'nhieu-trang') return json({ status:'success', data:{
+        items:[movie('ten-phim-dai', 'Một hành trình rất dài qua những miền ký ức và những câu chuyện chưa được kể'), movie()],
+        params:{ pagination:{ totalItems:100, totalItemsPerPage:2, currentPage:Number(url.searchParams.get('page') || 1), totalPages:50 } },
+      } });
       const page = Number(url.searchParams.get('page') || 1);
       if (url.pathname === '/v1/api/the-loai/hanh-dong' && url.searchParams.get('country') === 'au-my') {
         return json({ status: 'success', data: {

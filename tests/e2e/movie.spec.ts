@@ -29,11 +29,83 @@ test('search and pagination preserve query', async ({ page }) => {
   await expect(page.locator('.pager')).toContainText('Trang 1 / 2');
 });
 
-test('catalog filters navigate to dedicated routes', async ({ page }) => {
+test('numbered pagination jumps to a valid page and preserves search', async ({ page }, testInfo) => {
+  await page.goto('/tim-kiem?q=nhieu-trang');
+  const pager = page.getByRole('navigation', { name:'Phân trang', exact:true });
+  await expect(pager.getByRole('link', { name:'Trang 1', exact:true })).toHaveAttribute('aria-current', 'page');
+  await expect(pager.getByRole('link', { name:'Trang 2', exact:true })).toHaveText('2');
+  await expect(pager.getByRole('link', { name:'Trang sau', exact:true })).toHaveText('>');
+  await expect(pager.getByRole('button', { name:'Trang trước', exact:true })).toBeDisabled();
+  await pager.getByRole('link', { name:'Trang 3', exact:true }).click();
+  await expect(pager.getByRole('link', { name:'Trang 4', exact:true })).toBeVisible();
+  await pager.getByRole('link', { name:'Trang 4', exact:true }).click();
+  await expect(pager.getByRole('link', { name:'Trang 5', exact:true })).toBeVisible();
+  await pager.getByRole('link', { name:'Trang 1', exact:true }).click();
+  const gap = pager.getByRole('button', { name:'Nhập số trang', exact:true });
+  await gap.click();
+  const dialog = page.getByRole('dialog', { name:'Đi đến trang', exact:true });
+  const input = dialog.getByRole('spinbutton', { name:'Số trang', exact:true });
+  await expect(dialog).toBeVisible();
+  await expect(input).toBeFocused();
+  await input.fill('51');
+  await dialog.getByRole('button', { name:'Đi đến', exact:true }).click();
+  await expect(dialog.getByRole('alert')).toContainText('1 đến 50');
+  await input.fill('25');
+  await page.screenshot({ path:testInfo.outputPath('page-jump.png') });
+  await input.press('Enter');
+  await expect(page).toHaveURL(/q=nhieu-trang&page=25$/);
+  await expect(pager.getByRole('link', { name:'Trang 25', exact:true })).toHaveAttribute('aria-current', 'page');
+  await expect(pager.getByRole('link', { name:'Trang 26', exact:true })).toBeVisible();
+  await pager.getByRole('button', { name:'Nhập số trang', exact:true }).first().click();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await pager.getByRole('link', { name:'Trang trước', exact:true }).click();
+  await expect(page).toHaveURL(/q=nhieu-trang&page=24$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+  if (testInfo.project.name === 'mobile') {
+    const title = page.locator('.grid .card h3').first();
+    await expect(title).toHaveCSS('white-space', 'nowrap');
+    await expect(title).toHaveCSS('text-overflow', 'ellipsis');
+    expect(await title.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
+    const foot = page.locator('.grid .card-foot').first();
+    const original = (await foot.locator('p').boundingBox())!;
+    const heart = (await foot.locator('.save-mini').boundingBox())!;
+    expect(Math.abs(original.y + original.height / 2 - heart.y - heart.height / 2)).toBeLessThan(2);
+    await page.screenshot({ path:testInfo.outputPath('mobile-titles.png'), fullPage:true });
+  }
+});
+
+test('play control turns orange when directly hovered', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Hover requires a mouse');
+  await page.goto('/tim-kiem?q=nhieu-trang');
+  const poster = page.locator('.grid .poster').first();
+  await poster.hover({ position:{ x:12, y:12 } });
+  const play = poster.locator('.card-play');
+  await expect(play).toHaveCSS('opacity', '1');
+  await play.hover();
+  await expect(play).toHaveCSS('background-color', 'rgb(255, 138, 61)');
+  await expect(play).toHaveCSS('color', 'rgb(8, 15, 28)');
+  await page.mouse.move(0, 0);
+  await expect(play).toHaveCSS('opacity', '0');
+});
+
+test('catalog filters navigate to dedicated routes', async ({ page }, testInfo) => {
   await page.goto('/danh-sach/phim-bo');
+  if (testInfo.project.name === 'mobile') {
+    const toggle = page.getByRole('button', { name:'Bộ lọc', exact:true });
+    await expect(page.getByRole('combobox', { name:'Duyệt theo thể loại' })).toBeHidden();
+    await toggle.click();
+    const positions = await page.locator('.filters select').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
+    expect(new Set(positions).size).toBe(1);
+    await page.getByRole('button', { name:'Đóng bộ lọc', exact:true }).click();
+    await expect(page.getByRole('combobox', { name:'Duyệt theo thể loại' })).toBeHidden();
+    await toggle.click();
+  }
   await page.getByRole('combobox', { name: 'Duyệt theo thể loại' }).selectOption('hanh-dong');
   await expect(page).toHaveURL(/the-loai\/hanh-dong/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hành động');
+  if (testInfo.project.name === 'mobile') await page.getByRole('button', { name:'Bộ lọc', exact:true }).click();
   await page.getByRole('combobox', { name: 'Duyệt theo thể loại' }).selectOption('khoa-hoc');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Khoa học');
   await page.goto('/the-loai/phim-hai');
@@ -130,33 +202,65 @@ test('home banner shows eighteen movies in groups of six and scrolls to the cata
   await expect(hero.locator('.hero-thumbnail-page:not([inert]) .hero-thumbnail')).toHaveCount(6);
   const box = await hero.boundingBox();
   const viewport = page.viewportSize()!;
-  expect(box!.height).toBeGreaterThanOrEqual(viewport.height);
+  if (viewport.width <= 760) expect(box!.height).toBeLessThan(viewport.height);
+  else expect(box!.height).toBeGreaterThanOrEqual(viewport.height);
   expect(Math.abs(box!.width - viewport.width)).toBeLessThan(1);
   const header = page.getByRole('banner');
   await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await hero.getByRole('button', { name: 'Hiển thị phim 3: Hành trình mới', exact: true }).click();
+  if (viewport.width <= 760) await hero.locator('.hero-mobile-pagination button').nth(2).click();
+  else await hero.getByRole('button', { name: 'Hiển thị phim 3: Hành trình mới', exact: true }).click();
   await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Hành trình mới');
   await expect(hero.getByRole('link', { name: 'Xem ngay', exact: true })).toHaveAttribute('href', '/xem/hanh-trinh-moi/0');
   await expect(hero.locator('.hero-thumbnail img')).toHaveCount(18);
   await expect(hero.locator('.hero-rating')).toContainText('8.2');
   await expect(hero.locator('.hero-meta')).toContainText('2026');
   await expect(hero.locator('.hero-quality')).toHaveText('HD');
-  await hero.getByRole('button', { name: 'Hiển thị phim 4: Phía sau ánh đèn', exact: true }).click();
+  if (viewport.width <= 760) await hero.locator('.hero-mobile-pagination button').nth(3).click();
+  else await hero.getByRole('button', { name: 'Hiển thị phim 4: Phía sau ánh đèn', exact: true }).click();
   await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Phía sau ánh đèn');
   await expect(hero.locator('.hero-controls')).toHaveCount(0);
-  await hero.locator('.hero-thumbnail-slider').hover();
-  await hero.getByRole('button', { name: 'Nhóm phim banner tiếp theo', exact: true }).click();
-  await expect(hero.locator('.hero-thumbnail.is-active')).toHaveAttribute('aria-label', /^Hiển thị phim 7:/);
-  await hero.getByRole('button', { name: 'Nhóm phim banner tiếp theo', exact: true }).click();
-  await expect(hero.locator('.hero-thumbnail.is-active')).toHaveAttribute('aria-label', /^Hiển thị phim 13:/);
-  await expect(hero.getByRole('button', { name: 'Nhóm phim banner tiếp theo', exact: true })).toBeDisabled();
-  await hero.getByRole('button', { name: /^Hiển thị phim 18:/ }).click();
-  await expect(hero.locator('.hero-thumbnail.is-active')).toHaveAttribute('aria-label', /^Hiển thị phim 18:/);
+  if (viewport.width <= 760) {
+    const dots = hero.locator('.hero-mobile-pagination button');
+    await expect(dots).toHaveCount(18);
+    await expect(hero.locator('.hero-thumbnail-slider')).toBeHidden();
+    await dots.nth(17).click();
+    await hero.evaluate(element => {
+      const start = new Touch({ identifier:1, target:element, clientX:280, clientY:200 });
+      const end = new Touch({ identifier:1, target:element, clientX:80, clientY:200 });
+      element.dispatchEvent(new TouchEvent('touchstart', { bubbles:true, touches:[start] }));
+      element.dispatchEvent(new TouchEvent('touchend', { bubbles:true, changedTouches:[end] }));
+    });
+    await expect(dots.first()).toHaveAttribute('aria-pressed', 'true');
+    await hero.evaluate(element => {
+      const start = new Touch({ identifier:1, target:element, clientX:200, clientY:100 });
+      const end = new Touch({ identifier:1, target:element, clientX:130, clientY:400 });
+      element.dispatchEvent(new TouchEvent('touchstart', { bubbles:true, touches:[start] }));
+      element.dispatchEvent(new TouchEvent('touchend', { bubbles:true, changedTouches:[end] }));
+    });
+    await expect(dots.first()).toHaveAttribute('aria-pressed', 'true');
+    const poster = hero.locator('.hero-mobile-poster.is-active');
+    await expect(poster).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(async () => { const rect = (await poster.boundingBox())!; return Math.abs(rect.x + rect.width / 2 - viewport.width / 2); }).toBeLessThan(6);
+    const sidePoster = hero.locator('.hero-mobile-poster[aria-hidden="false"]:not(.is-active)').first();
+    await expect.poll(async () => (await poster.boundingBox())!.height - (await sidePoster.boundingBox())!.height).toBeGreaterThan(40);
+    expect((await sidePoster.boundingBox())!.y).toBeGreaterThan((await poster.boundingBox())!.y + 20);
+    await expect(hero.getByRole('heading', { level:1 })).toHaveText('Đêm điện ảnh');
+  } else {
+    await hero.locator('.hero-thumbnail-slider').hover();
+    await hero.getByRole('button', { name: 'Nhóm phim banner tiếp theo', exact: true }).click();
+    await expect(hero.locator('.hero-thumbnail.is-active')).toHaveAttribute('aria-label', /^Hiển thị phim 7:/);
+    await hero.getByRole('button', { name: 'Nhóm phim banner tiếp theo', exact: true }).click();
+    await expect(hero.locator('.hero-thumbnail.is-active')).toHaveAttribute('aria-label', /^Hiển thị phim 13:/);
+    await expect(hero.getByRole('button', { name: 'Nhóm phim banner tiếp theo', exact: true })).toBeDisabled();
+    await hero.getByRole('button', { name: /^Hiển thị phim 18:/ }).click();
+    await expect(hero.locator('.hero-thumbnail.is-active')).toHaveAttribute('aria-label', /^Hiển thị phim 18:/);
+  }
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: testInfo.outputPath('home-banner.png') });
-  await hero.getByRole('link', { name: 'Khám phá thêm', exact: true }).click();
+  if (viewport.width <= 760) await page.locator('#home-content').scrollIntoViewIfNeeded();
+  else await hero.getByRole('link', { name: 'Khám phá thêm', exact: true }).click();
   await expect(header).toHaveClass(/is-scrolled/);
-  await expect(header).toHaveCSS('background-color', 'rgba(16, 27, 45, 0.961)');
+  await expect(header).toHaveCSS('background-color', /^rgba\(16, 27, 45, 0\.96\d*\)$/);
 });
 
 test('catalog shelves contain fifteen films and reveal arrows on desktop hover', async ({ page }, testInfo) => {
@@ -199,11 +303,19 @@ test('anime section follows animation, shows twenty alternating cards and opens 
   await expect(page.getByRole('link', { name: 'Anime Nhật 1', exact: true })).toBeVisible();
 });
 
-test('Western action section uses ticket cards and opens its curated catalog', async ({ page, request }) => {
+test('Western action section uses ticket cards and opens its curated catalog', async ({ page, request }, testInfo) => {
   await page.goto('/');
   const shelf = page.getByRole('region', { name: 'Bom tấn Âu Mỹ', exact: true });
   await expect(shelf.locator('.cinema-card')).toHaveCount(20);
   await expect(shelf.locator('.cinema-poster-outline')).toHaveCount(20);
+  if (page.viewportSize()!.width <= 760) {
+    const first = (await shelf.locator('.shelf-slide').nth(0).boundingBox())!;
+    const second = (await shelf.locator('.shelf-slide').nth(1).boundingBox())!;
+    expect(Math.abs(first.y - second.y)).toBeLessThan(2);
+    expect(second.x).toBeGreaterThanOrEqual(first.x + first.width);
+    expect(first.width).toBeGreaterThanOrEqual(190);
+    await shelf.screenshot({ path:testInfo.outputPath('western-mobile.png') });
+  }
   await expect(shelf.locator('.anime-card-episode').first()).toHaveText('Full');
   await expect.poll(() => shelf.locator('.poster').first().evaluate(element => getComputedStyle(element).clipPath)).toContain('cinema');
   const sections = await page.locator('.movie-shelf h2').allTextContents();
@@ -259,7 +371,19 @@ test('one grouped card opens details with a season dropdown and keeps the select
 });
 
 test('movie detail tabs expose episodes, cast and a keyboard-dismissible photo gallery', async ({ page }, testInfo) => {
-  await page.goto('/phim/dem-dien-anh');
+  await page.goto('/phim/long-description');
+  await expect(page.locator('.detail-synopsis')).toBeVisible();
+  await expect(page.locator('.detail-facts-panel')).toHaveCount(0);
+  await expect(page.locator('.detail-release-status')).toHaveCount(0);
+  const paragraph = page.locator('.detail-synopsis p');
+  const collapsedHeight = (await paragraph.boundingBox())!.height;
+  await page.getByRole('button', { name:/Xem thêm/ }).click();
+  await expect(page.locator('.detail-synopsis button')).toHaveAttribute('aria-expanded', 'true');
+  expect((await paragraph.boundingBox())!.height).toBeGreaterThan(collapsedHeight);
+  await page.getByRole('button', { name:/Thu gọn/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.detail-synopsis button')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.detail-synopsis')).toBeVisible();
   await expect(page.locator('.detail-banner img')).toHaveAttribute('src', /backdrop.svg$/);
   await expect(page.getByRole('tab', { name: 'Tập phim', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('tabpanel', { name: 'Tập phim', exact: true }).locator('.episodes a')).toHaveCount(2);
