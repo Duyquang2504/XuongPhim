@@ -1,0 +1,124 @@
+/* Shared sizing comes last so every route uses the same responsive scale. */
+:root {
+  --layout-max:1536px;
+  --page-gutter:clamp(16px,2.5vw,40px);
+}
+
+body { font-size:15px; }
+.shell { padding-top:24px; padding-bottom:48px; }
+.home-content { padding-top:24px; scroll-margin-top:90px; }
+.page-title { font-size:clamp(24px,2.4vw,32px); }
+.section-head { margin:24px 0 16px; gap:12px; }
+.section-head h2, .continue-section .section-head h2 { font-size:clamp(21px,2vw,28px); }
+.btn { min-height:44px; padding:9px 16px; }
+.notice { padding:clamp(20px,3vw,32px); }
+.toast { max-width:calc(100% - 32px); overflow-wrap:anywhere; }
+.watch-top h1 { font-size:clamp(22px,2.5vw,32px); overflow-wrap:anywhere; }
+.detail-summary h1, .hero-carousel h1 { overflow-wrap:anywhere; }
+.detail-tab-list { overflow-x:auto; }
+.detail-tab-list > button { flex-shrink:0; }
+
+@media (min-width:761px) {
+  header .bar { min-height:76px; padding:14px var(--page-gutter); gap:clamp(12px,1.6vw,24px); flex-wrap:nowrap; }
+  header .logo { font-size:23px; }
+  header .brand-mark { width:38px; height:38px; }
+  header .brand-name small { font-size:7px; letter-spacing:1.2px; }
+  header .desktop-navigation { font-size:14px; gap:clamp(12px,1.4vw,22px); white-space:nowrap; }
+  header .search { min-width:100px; min-height:42px; flex:1; }
+  header .search input { font-size:14px; padding:8px 10px; }
+  .account-avatar { width:40px; height:40px; }
+  .account-login { min-height:42px; padding:8px 11px; font-size:12px; }
+  .header-panel { max-height:calc(100dvh - 90px); }
+  .hero.hero-carousel { min-height:100svh; padding:140px 0 12px; }
+  .hero-carousel .hero-content { padding:24px var(--page-gutter); gap:22px 32px; }
+  .hero-copy { max-width:660px; }
+  .hero-carousel h1 { font-size:clamp(32px,3.3vw,50px); margin:12px 0 10px; }
+  .hero-original-title { font-size:clamp(16px,1.5vw,21px); margin-bottom:16px; }
+  .hero-carousel p { font-size:15px; line-height:1.7; max-width:600px; }
+  .hero-carousel .hero-meta, .hero-genres { font-size:14px; }
+  .hero-carousel .hero-play { min-height:48px; padding:10px 22px; font-size:15px; }
+  .hero-carousel .btn { min-height:44px; padding:10px 18px; }
+  .hero-thumbnail-slider { max-width:480px; }
+  .detail-intro { grid-template-columns:190px minmax(0,1fr); gap:28px; margin-bottom:28px; }
+  .detail-summary h1 { font-size:clamp(28px,3vw,44px); }
+  .detail-original-title { font-size:18px; }
+  .detail-actions .btn { min-height:46px; padding:10px 18px; }
+}
+
+.movie-shelf { gap:24px; padding:24px 0; grid-template-columns:clamp(140px,13vw,175px) minmax(0,1fr); }
+.shelf-heading h2, .anime-shelf .shelf-heading h2, .cinema-shelf .shelf-heading h2 { font-size:clamp(23px,2.2vw,32px); letter-spacing:-.6px; }
+.shelf-track { gap:16px; }
+.shelf-slide { flex-basis:calc((100% - 64px) / 5); }
+.anime-shelf { padding-top:30px; padding-bottom:26px; }
+.anime-shelf .shelf-track, .cinema-shelf .shelf-track { gap:16px; }
+.anime-shelf .shelf-slide, .cinema-shelf .shelf-slide { flex-basis:calc((100% - 48px) / 4); }
+.cinema-shelf { display:block; padding:24px 18px; border-radius:18px; }
+.anime-shelf .card h3, .cinema-card h3 { font-size:16px; margin:10px 0 4px; }
+.anime-shelf .card-foot p, .cinema-card .card-foot p { font-size:13px; }
+.anime-card-genres { gap:6px; margin-top:8px; }
+.anime-card-genres span { font-size:12px; padding:3px 8px; border-radius:7px; }
+.anime-card-badges span { font-size:12px; min-height:32px; padding:6px 10px; overflow-wrap:anywhere; }
+.anime-ongoing-clock { width:18px; height:18px; }
+.anime-shelf .save-mini, .cinema-card .save-mini { font-size:25px; }
+
+@media (min-width:761px) and (max-width:1100px) {
+  header .bar { gap:12px; }
+  header .logo { font-size:20px; gap:7px; }
+  header .brand-mark { width:32px; height:32px; }
+  header .desktop-navigation { gap:12px; font-size:13px; }
+  .account-login-label { display:none; }
+  .account-login { padding:8px; }
+  .shelf-slide { flex-basis:calc((100% - 32px) / 3); }
+  .anime-shelf .shelf-slide, .cinema-shelf .shelf-slide { flex-basis:calc((100% - 32px) / 3); }
+}
+
+@media (max-width:760px) {
+  header .bar { padding:10px var(--page-gutter); }
+  .shell { padding-top:20px; }
+  .home-content { padding-top:16px; scroll-margin-top:80px; }
+  .hero.hero-carousel { min-height:100svh; padding:130px 0 12px; }
+  .hero-carousel .hero-content { padding:20px var(--page-gutter); gap:22px; }
+  .hero-carousel h1 { font-size:clamp(28px,6.5vw,40px); margin:10px 0; }
+  .hero-original-title { font-size:16px; margin-bottom:14px; }
+  .hero-carousel p { font-size:14px; line-height:1.7; }
+  .hero-carousel .hero-play { min-height:46px; padding:10px 18px; font-size:14px; }
+  .hero-carousel .hero-meta { gap:7px; }
+  .hero-info-chip, .hero-quality { min-height:30px; font-size:12px; padding:3px 8px; }
+  .hero-rating strong { font-size:17px; }
+  .hero-thumbnail-slider { justify-self:start; max-width:480px; }
+  .movie-shelf { display:block; padding:20px 0; }
+  .shelf-heading h2, .anime-shelf .shelf-heading h2, .cinema-shelf .shelf-heading h2 { font-size:clamp(22px,4vw,28px); }
+  .anime-shelf .shelf-heading, .cinema-shelf .shelf-heading { flex-wrap:wrap; gap:8px 16px; margin-bottom:16px; }
+  .shelf-track, .anime-shelf .shelf-track, .cinema-shelf .shelf-track { gap:12px; }
+  .shelf-slide { flex-basis:calc((100% - 24px) / 3); }
+  .anime-shelf .shelf-slide { flex-basis:calc((100% - 24px) / 2.6); }
+  .cinema-shelf .shelf-slide { flex-basis:calc((100% - 12px) / 2); }
+  .cinema-shelf { padding:18px 10px; }
+  .filters { gap:8px; margin:18px 0 22px; }
+  .filters select { flex:1 1 140px; min-width:0; min-height:44px; font-size:16px; }
+  .season-picker select { font-size:16px; }
+  .detail-summary h1 { font-size:clamp(24px,5.5vw,32px); }
+  .detail-tab-list { gap:18px; }
+  .pager { gap:8px; flex-wrap:wrap; }
+  .player .notice { padding:12px; overflow:auto; }
+  .player .notice h2 { font-size:18px; margin:4px 0; }
+}
+
+@media (max-width:430px) {
+  .grid { gap:18px 12px; }
+  .shelf-slide { flex-basis:calc((100% - 12px) / 2); }
+  .anime-shelf .shelf-slide { flex-basis:calc((100% - 12px) / 2); }
+  .cinema-shelf .shelf-slide { flex-basis:82%; }
+  .anime-card { padding:3px; }
+  .anime-card-badges span { font-size:11px; padding:5px 7px; }
+  .anime-card-genres span { font-size:11px; padding:3px 6px; }
+  .detail-intro { grid-template-columns:90px minmax(0,1fr); gap:10px 14px; }
+  .detail-actions { gap:8px; }
+  .detail-watch { min-width:0; }
+}
+
+@media (max-height:600px) and (min-width:761px) {
+  .hero.hero-carousel { padding-top:95px; }
+}
+
+.hero-backdrop { position:absolute; inset:0; }

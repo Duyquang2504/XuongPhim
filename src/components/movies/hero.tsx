@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { Movie } from '@/types/movie';
 import { MovieImage } from './movie-image';
+import { HeroBackdrop } from './hero-backdrop';
 import { groupMovieSeries } from '@/lib/movie-series.mjs';
 export function Hero({ movies }: { movies: Movie[] }) {
   const slides = groupMovieSeries(movies).slice(0, 18);
@@ -53,7 +54,7 @@ export function Hero({ movies }: { movies: Movie[] }) {
         touchStart.current = null;
       }}>
       {slides.map((slide, slideIndex) => <div key={slide.slug} className={`hero-slide${slideIndex === index ? ' is-active' : ''}`} aria-hidden="true">
-        <MovieImage className="hero-back" src={slide.backdropUrl || slide.posterUrl} alt="" priority={slideIndex === 0} />
+        <HeroBackdrop backdrop={slide.backdropUrl} poster={slide.posterUrl} enabled={Math.abs(slideIndex - index) <= 1} priority={slideIndex === 0} />
       </div>)}
       <div className="hero-content">
         <div className="hero-copy">
