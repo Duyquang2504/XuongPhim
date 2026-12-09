@@ -9,7 +9,7 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['iPhone 13'], defaultBrowserType: 'chromium' } },
   ],
   webServer: {
-    env: { NEXT_PUBLIC_SUPABASE_URL: 'https://test-project.supabase.co', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'test-public-key' },
+    env: { E2E_TEST_MODE: 'true', NEXT_PUBLIC_SUPABASE_URL: 'https://test-project.supabase.co', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'test-public-key' },
     command: 'node scripts/dev-demo.mjs --port 3100',
     url: 'http://localhost:3100/api/health',
     reuseExistingServer: false,

@@ -1,0 +1,35 @@
+.cinema-shelf { display:block; margin-top:16px; padding:32px 24px 36px; border:1px solid #f3d27624; border-radius:24px; background:radial-gradient(ellipse at 5% 0%,#ffb04d0c,transparent 60%),#101b2d66; }
+.cinema-shelf .shelf-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:25px; }
+.cinema-shelf .shelf-heading h2 { margin:0; font-size:clamp(32px,3vw,46px); }
+.cinema-shelf .shelf-heading h2:before { display:none; }
+.cinema-shelf .shelf-all { flex-shrink:0; }
+.cinema-shelf .shelf-track { gap:24px; padding-bottom:18px; }
+.cinema-shelf .shelf-slide { flex-basis:calc((100% - 48px) / 3); }
+.cinema-card { padding:6px; }
+.cinema-card .poster { aspect-ratio:16 / 10; border-radius:18px; clip-path:var(--cinema-clip); }
+.cinema-card .poster:before { content:none; }
+.cinema-card .poster:after { content:''; opacity:0; background:rgb(255 174 76 / 15%); pointer-events:none; transition:opacity .32s cubic-bezier(.2,.65,.3,1); }
+.cinema-card .poster img { transform:scale(1); transition:transform .45s cubic-bezier(.2,.65,.3,1); }
+.cinema-card .poster:hover img, .cinema-card .poster:focus-visible img { transform:scale(1.045); }
+.cinema-poster-outline { position:absolute; inset:0; width:100%; height:100%; z-index:2; fill:none; stroke:#ffd078; stroke-width:7px; opacity:0; pointer-events:none; transition:opacity .32s cubic-bezier(.2,.65,.3,1); }
+.cinema-card:hover .poster:after, .cinema-card:focus-within .poster:after, .cinema-card:hover .cinema-poster-outline, .cinema-card:focus-within .cinema-poster-outline { opacity:1; }
+.cinema-card h3 { margin:15px 0 6px; text-align:center; font-size:21px; }
+.cinema-card h3 a { transition:color .32s cubic-bezier(.2,.65,.3,1); }
+.cinema-card:hover h3 a, .cinema-card:focus-within h3 a { color:#ffd078; }
+.cinema-card .card-foot p { flex:1; min-width:0; font-size:16px; text-align:center; }
+.cinema-card .save-mini { display:grid; place-items:center; width:44px; height:44px; padding:0; flex-shrink:0; font-size:30px; line-height:1; }
+.cinema-card:hover .anime-card-genres span, .cinema-card:focus-within .anime-card-genres span { background:rgb(var(--genre-rgb) / 30%); border-color:rgb(var(--genre-rgb) / 70%); color:#fff; box-shadow:0 0 12px rgb(var(--genre-rgb) / 20%); }
+.cinema-shelf .shelf-controls { bottom:158px; }
+@media (min-width:1700px) { .cinema-shelf .shelf-slide { flex-basis:calc((100% - 72px) / 4); } }
+@media (min-width:761px) and (max-width:1200px) { .cinema-shelf .shelf-slide { flex-basis:calc((100% - 24px) / 2); } }
+@media (max-width:760px) {
+  .cinema-shelf { padding:25px 12px; border-radius:18px; }
+  .cinema-shelf .shelf-heading { gap:15px; align-items:flex-start; }
+  .cinema-shelf .shelf-heading h2 { font-size:32px; }
+  .cinema-shelf .shelf-all { font-size:12px; }
+  .cinema-shelf .shelf-track { gap:14px; }
+  .cinema-shelf .shelf-slide { flex-basis:78%; }
+  .cinema-card h3 { font-size:19px; }
+  .cinema-card .card-foot p { font-size:14px; }
+  .cinema-card .save-mini { font-size:28px; }
+}

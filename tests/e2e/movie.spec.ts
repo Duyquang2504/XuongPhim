@@ -2,16 +2,22 @@ import { expect, test } from '@playwright/test';
 
 test('home, metadata and API are available', async ({ page, request }) => {
   await page.goto('/');
+  await expect(page).toHaveTitle(/XưởngPhim/);
+  await expect(page.getByRole('banner').getByRole('link', { name: 'XưởngPhim — trang chủ', exact: true })).toBeVisible();
+  const icon = await request.get('/icon.svg');
+  expect(icon.ok()).toBe(true);
+  expect(await icon.text()).toContain('#FF8A3D');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đêm điện ảnh');
   await expect(page.getByRole('heading', { name: 'Mới lên sóng' })).toBeVisible();
   const health = await request.get('/api/health');
   expect((await health.json()).status).toBe('ok');
   const detail = await request.get('/phim/dem-dien-anh');
-  expect(await detail.text()).toContain('Đêm điện ảnh · Phim Đêm');
+  expect(await detail.text()).toContain('Đêm điện ảnh · XưởngPhim');
 });
 
 test('search and pagination preserve query', async ({ page }) => {
   await page.goto('/');
+  if (await page.getByRole('button', { name: 'Mở tìm kiếm', exact: true }).isVisible()) await page.getByRole('button', { name: 'Mở tìm kiếm', exact: true }).click();
   await page.getByRole('searchbox').fill('đêm');
   await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('đêm');
@@ -96,4 +102,183 @@ test('layout fits the viewport', async ({ page }) => {
   await page.goto('/');
   const overflows = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflows).toBe(false);
+});
+
+test('mobile navigation opens from the left while desktop keeps its navbar', async ({ page }, testInfo) => {
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: 'Mở menu điều hướng', exact: true });
+  if (testInfo.project.name === 'desktop') {
+    await expect(toggle).toBeHidden();
+    await expect(page.getByRole('navigation', { name: 'Điều hướng chính', exact: true })).toBeVisible();
+    return;
+  }
+  await expect(page.getByRole('navigation', { name: 'Điều hướng chính', exact: true })).toBeHidden();
+  await toggle.click();
+  const navigation = page.getByRole('navigation', { name: 'Điều hướng di động', exact: true });
+  await expect(navigation).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('mobile-menu.png') });
+  await navigation.getByRole('link', { name: 'Phim bộ', exact: true }).click();
+  await expect(page).toHaveURL(/\/danh-sach\/phim-bo$/);
+  await expect(navigation).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Mở menu điều hướng', exact: true })).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('home banner shows eighteen movies in groups of six and scrolls to the catalog', async ({ page }, testInfo) => {
+  await page.goto('/');
+  const hero = page.getByRole('region', { name: 'Phim mới cập nhật', exact: true });
+  await expect(hero.locator('.hero-slide')).toHaveCount(18);
+  await expect(hero.locator('.hero-thumbnail-page:not([inert]) .hero-thumbnail')).toHaveCount(6);
+  const box = await hero.boundingBox();
+  const viewport = page.viewportSize()!;
+  expect(box!.height).toBeGreaterThanOrEqual(viewport.height);
+  expect(Math.abs(box!.width - viewport.width)).toBeLessThan(1);
+  const header = page.getByRole('banner');
+  await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await hero.getByRole('button', { name: 'Hiển thị phim 3: Hành trình mới', exact: true }).click();
+  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Hành trình mới');
+  await expect(hero.getByRole('link', { name: 'Xem ngay', exact: true })).toHaveAttribute('href', '/xem/hanh-trinh-moi/0');
+  await expect(hero.locator('.hero-thumbnail img')).toHaveCount(18);
+  await expect(hero.locator('.hero-rating')).toContainText('8.2');
+  await expect(hero.locator('.hero-meta')).toContainText('2026');
+  await expect(hero.locator('.hero-quality')).toHaveText('HD');
+  await hero.getByRole('button', { name: 'Hiển thị phim 4: Phía sau ánh đèn', exact: true }).click();
+  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Phía sau ánh đèn');
+  await expect(hero.locator('.hero-controls')).toHaveCount(0);
+  await hero.locator('.hero-thumbnail-slider').hover();
+  await hero.getByRole('button', { name: 'Nhóm phim banner tiếp theo', exact: true }).click();
+  await expect(hero.locator('.hero-thumbnail.is-active')).toHaveAttribute('aria-label', /^Hiển thị phim 7:/);
+  await hero.getByRole('button', { name: 'Nhóm phim banner tiếp theo', exact: true }).click();
+  await expect(hero.locator('.hero-thumbnail.is-active')).toHaveAttribute('aria-label', /^Hiển thị phim 13:/);
+  await expect(hero.getByRole('button', { name: 'Nhóm phim banner tiếp theo', exact: true })).toBeDisabled();
+  await hero.getByRole('button', { name: /^Hiển thị phim 18:/ }).click();
+  await expect(hero.locator('.hero-thumbnail.is-active')).toHaveAttribute('aria-label', /^Hiển thị phim 18:/);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: testInfo.outputPath('home-banner.png') });
+  await hero.getByRole('link', { name: 'Khám phá thêm', exact: true }).click();
+  await expect(header).toHaveClass(/is-scrolled/);
+  await expect(header).toHaveCSS('background-color', 'rgba(16, 27, 45, 0.961)');
+});
+
+test('catalog shelves contain fifteen films and reveal arrows on desktop hover', async ({ page }, testInfo) => {
+  await page.goto('/');
+  const shelf = page.getByRole('region', { name: 'Phim lẻ', exact: true });
+  await expect(shelf.locator('.shelf-slide')).toHaveCount(15);
+  if (testInfo.project.name === 'desktop') {
+    await shelf.scrollIntoViewIfNeeded();
+    await page.mouse.move(0, 0);
+    await expect(shelf.locator('.shelf-controls')).toHaveCSS('opacity', '0');
+    await shelf.locator('.shelf-slider').hover();
+    await expect(shelf.locator('.shelf-controls')).toHaveCSS('opacity', '1');
+    await shelf.getByRole('button', { name: 'Phim tiếp theo trong Phim lẻ', exact: true }).click();
+    await expect.poll(() => shelf.locator('.shelf-track').evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  }
+});
+
+test('anime section follows animation, shows twenty alternating cards and opens its own list', async ({ page, request }) => {
+  await page.goto('/');
+  const anime = page.getByRole('region', { name: 'Anime cuồng nhiệt', exact: true });
+  await expect(anime.locator('.shelf-slide')).toHaveCount(20);
+  await expect.poll(() => anime.locator('.poster').nth(0).evaluate(element => getComputedStyle(element).clipPath)).toContain('anime-left');
+  await expect.poll(() => anime.locator('.poster').nth(1).evaluate(element => getComputedStyle(element).clipPath)).toContain('anime-right');
+  await expect(anime.locator('.poster .quality')).toHaveCount(0);
+  await expect(anime.locator('.poster .episode')).toHaveCount(0);
+  await expect(anime.locator('.anime-card-badges')).toHaveCount(20);
+  await expect(anime.locator('.anime-card-episode').first()).toHaveText('2 / 2');
+  const sections = await page.locator('.movie-shelf h2').allTextContents();
+  expect(sections.indexOf('Anime cuồng nhiệt')).toBe(sections.indexOf('Hoạt hình') + 1);
+  const response = await request.get('/api/anime?country=trung-quoc&limit=100');
+  expect(response.ok()).toBe(true);
+  const body = await response.json();
+  expect(body.data.items).toHaveLength(20);
+  expect(body.data.items[0].country[0].slug).toBe('nhat-ban');
+  await anime.getByRole('link', { name: /Xem tất cả/ }).click();
+  await expect(page).toHaveURL(/\/danh-sach\/anime$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Anime cuồng nhiệt');
+  await page.getByRole('link', { name: 'Trang sau', exact: true }).click();
+  await expect(page).toHaveURL(/\/danh-sach\/anime\?page=2$/);
+  await expect(page.getByRole('link', { name: 'Anime Nhật 1', exact: true })).toBeVisible();
+});
+
+test('Western action section uses ticket cards and opens its curated catalog', async ({ page, request }) => {
+  await page.goto('/');
+  const shelf = page.getByRole('region', { name: 'Bom tấn Âu Mỹ', exact: true });
+  await expect(shelf.locator('.cinema-card')).toHaveCount(20);
+  await expect(shelf.locator('.cinema-poster-outline')).toHaveCount(20);
+  await expect(shelf.locator('.anime-card-episode').first()).toHaveText('Full');
+  await expect.poll(() => shelf.locator('.poster').first().evaluate(element => getComputedStyle(element).clipPath)).toContain('cinema');
+  const sections = await page.locator('.movie-shelf h2').allTextContents();
+  expect(sections.indexOf('Bom tấn Âu Mỹ')).toBe(sections.indexOf('Anime cuồng nhiệt') + 1);
+  const response = await request.get('/api/bom-tan-au-my?country=nhat-ban&category=tinh-cam');
+  expect(response.ok()).toBe(true);
+  const body = await response.json();
+  expect(body.data.items).toHaveLength(20);
+  expect(body.data.items[0].country[0].slug).toBe('au-my');
+  expect(body.data.items[0].category[0].slug).toBe('hanh-dong');
+  await shelf.getByRole('link', { name: /Xem tất cả/ }).click();
+  await expect(page).toHaveURL(/\/danh-sach\/bom-tan-au-my$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bom tấn Âu Mỹ');
+  await page.getByRole('link', { name: 'Trang sau', exact: true }).click();
+  await expect(page).toHaveURL(/\/danh-sach\/bom-tan-au-my\?page=2$/);
+});
+
+test('mobile search replaces the header and restores it when dismissed', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'Mobile search layout');
+  await page.goto('/');
+  const open = page.getByRole('button', { name: 'Mở tìm kiếm', exact: true });
+  await expect(page.getByRole('searchbox')).toBeHidden();
+  await open.click();
+  const input = page.getByRole('searchbox');
+  await expect(input).toBeFocused();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'XưởngPhim — trang chủ', exact: true })).toBeHidden();
+  await expect(page.locator('.account-control')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Mở menu điều hướng', exact: true })).toBeHidden();
+  await page.getByRole('button', { name: 'Đóng tìm kiếm', exact: true }).click();
+  await expect(open).toBeVisible();
+  await open.click();
+  await page.keyboard.press('Escape');
+  await expect(open).toBeFocused();
+});
+
+test('one grouped card opens details with a season dropdown and keeps the selected season watch URL', async ({ page }) => {
+  await page.goto(`/tim-kiem?q=${encodeURIComponent('Vũ Trụ Thử Nghiệm')}`);
+  await expect(page.locator('.grid .card')).toHaveCount(1);
+  await page.getByRole('link', { name: 'Vũ Trụ Thử Nghiệm', exact: true }).click();
+  await expect(page).toHaveURL(/\/phim\/vu-tru-thu-nghiem-phan-1$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vũ Trụ Thử Nghiệm (Phần 1)');
+  const seasons = page.getByRole('combobox', { name: 'Phần phim', exact: true });
+  await expect(seasons.locator('option')).toHaveCount(5);
+  await expect(seasons.locator('option').first()).toHaveText('Vũ Trụ Thử Nghiệm (Phần 1) · 2001 · 2 tập');
+  await seasons.selectOption('vu-tru-thu-nghiem-phan-3');
+  await expect(page).toHaveURL(/\/phim\/vu-tru-thu-nghiem-phan-3$/);
+  await page.getByRole('link', { name: 'Xem phim', exact: true }).click();
+  await expect(page).toHaveURL(/\/xem\/vu-tru-thu-nghiem-phan-3\/0\?server=0$/);
+  await page.getByRole('combobox', { name: 'Phần phim', exact: true }).selectOption('vu-tru-thu-nghiem-phan-5');
+  await expect(page).toHaveURL(/\/xem\/vu-tru-thu-nghiem-phan-5\/0\?server=0$/);
+  await page.goto('/bo-phim/vu-tru-thu-nghiem-phan-2');
+  await expect(page).toHaveURL(/\/phim\/vu-tru-thu-nghiem-phan-2$/);
+});
+
+test('movie detail tabs expose episodes, cast and a keyboard-dismissible photo gallery', async ({ page }, testInfo) => {
+  await page.goto('/phim/dem-dien-anh');
+  await expect(page.locator('.detail-banner img')).toHaveAttribute('src', /backdrop.svg$/);
+  await expect(page.getByRole('tab', { name: 'Tập phim', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel', { name: 'Tập phim', exact: true }).locator('.episodes a')).toHaveCount(2);
+  await page.getByRole('tab', { name: /Diễn viên/ }).click();
+  await expect(page.locator('.detail-person h3')).toHaveText('Diễn viên mẫu');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: /Gallery/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.detail-gallery-photo')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Xem Ảnh nền', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Ảnh phim', exact: true });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.detail-lightbox-image')).toHaveAttribute('src', /backdrop.svg$/);
+  await dialog.getByRole('button', { name: 'Ảnh tiếp theo', exact: true }).click();
+  await expect(dialog.locator('.detail-lightbox-image')).toHaveAttribute('src', /poster.svg$/);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await page.getByRole('tab', { name: 'Tập phim', exact: true }).click();
+  await expect(page.getByRole('tabpanel', { name: 'Tập phim', exact: true })).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: testInfo.outputPath('movie-detail.png'), fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 });

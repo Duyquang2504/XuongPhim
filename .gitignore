@@ -2,6 +2,7 @@ node_modules/
 dist/
 *.zip
 .next/
+.next-e2e/
 .npm-cache/
 *.tsbuildinfo
 .env*

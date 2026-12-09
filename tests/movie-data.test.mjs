@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeMovie, normalizeList, normalizeDetail, normalizeTaxonomy, imageUrl, safeUrl, readFavorites, favoriteRecord, selectedIndex, pageNumber } from '../src/lib/movie-data.mjs';
+import { normalizeMovie, normalizeList, normalizeDetail, normalizeTaxonomy, imageUrl, safeUrl, readFavorites, favoriteRecord, selectedIndex, pageNumber, episodeLabel, episodeStatus } from '../src/lib/movie-data.mjs';
 
 test('normalizes upstream metadata, episode links and HTML descriptions', () => {
   const movie = normalizeMovie({ slug: 'a-film', name: 'Tên phim', content: '<p>Một &amp; hai</p>',
@@ -84,4 +84,50 @@ test('pagination and player indices reject invalid inputs', () => {
   assert.equal(selectedIndex('2', 2), 0);
   assert.equal(pageNumber('0'), 1);
   assert.equal(pageNumber('20000'), 10000);
+});
+
+test('banner metadata preserves real quality, year and TMDB score without inventing ratings', () => {
+  const movie = normalizeMovie({ quality: '4K', year: 2026, tmdb: { id: '123', vote_average: 8.2 } });
+  assert.equal(movie.quality, '4K');
+  assert.equal(movie.year, '2026');
+  assert.equal(movie.tmdbScore, 8.2);
+  assert.equal(movie.tmdbId, '123');
+  for (const score of [null, '', 0, -1, 11, 'invalid']) assert.equal(normalizeMovie({ tmdb: { vote_average: score } }).tmdbScore, undefined);
+  assert.equal(normalizeMovie({}).quality, '');
+  assert.equal(normalizeMovie({ year: '<bad>' }).year, '');
+});
+
+test('anime badges distinguish full movies from episode progress without inventing totals', () => {
+  assert.equal(episodeLabel(normalizeMovie({ type: 'single', episode_current: 'Hoàn tất' })), 'Full');
+  assert.equal(episodeLabel(normalizeMovie({ type: 'hoathinh', episode_current: 'Full' })), 'Full');
+  assert.equal(episodeLabel(normalizeMovie({ episode_current: 'Tập 8', episode_total: '12' })), '8/12');
+  assert.equal(episodeLabel(normalizeMovie({ episode_current: 'Hoàn tất (24/24)' })), '24/24');
+  assert.equal(episodeLabel(normalizeMovie({ episode_current: 'Hoàn tất', episode_total: '12 Tập' })), '12/12');
+  assert.equal(episodeLabel(normalizeMovie({ episode_current: 'Tập 7', episode_total: '?' })), '7/Đang tiến hành');
+  assert.equal(episodeLabel(normalizeMovie({ episode_current: '7/?' })), '7/Đang tiến hành');
+  assert.equal(episodeLabel(normalizeMovie({ episode_total: '24' })), 'Đang tiến hành');
+  assert.equal(episodeLabel(normalizeMovie({})), 'Đang tiến hành');
+});
+
+test('episode badges show progress and mark incomplete or unknown totals with a clock', () => {
+  assert.deepEqual(episodeStatus(normalizeMovie({ episode_current: 'Tập 8', episode_total: '12' })), { label: '8/12', ongoing: true });
+  assert.deepEqual(episodeStatus(normalizeMovie({ episode_current: 'Hoàn tất (12/12)' })), { label: '12/12', ongoing: false });
+  assert.deepEqual(episodeStatus(normalizeMovie({ episode_current: 'Tập 8', episode_total: '?' })), { label: '8/', ongoing: true });
+  assert.deepEqual(episodeStatus(normalizeMovie({ type: 'single' })), { label: 'Full', ongoing: false });
+  assert.deepEqual(episodeStatus(normalizeMovie({})), { label: '', ongoing: true });
+  assert.deepEqual(episodeStatus(normalizeMovie({ episode_current: 'Tập 8', episode_total: '0' })), { label: '8/', ongoing: true });
+});
+
+test('detail metadata preserves real cast photos and galleries while dropping unsafe image URLs', () => {
+  const movie = normalizeMovie({ actor: [ 'Actor A', { name: 'Actor B', character: 'Role B', profile_url: 'https://example.com/actor.jpg' } ],
+    country: [{ name: 'Âu Mỹ' }], trailer_url: 'https://www.youtube.com/watch?v=test',
+    images: ['https://example.com/still.jpg', { url: 'javascript:bad' }, { url: 'https://example.com/still-2.jpg', label: 'Ảnh hậu trường' }],
+  });
+  assert.equal(movie.cast, 'Actor A, Actor B');
+  assert.equal(movie.castMembers[0].photoUrl, '');
+  assert.deepEqual(movie.castMembers[1], { name: 'Actor B', character: 'Role B', photoUrl: 'https://example.com/actor.jpg' });
+  assert.deepEqual(movie.countries, ['Âu Mỹ']);
+  assert.equal(movie.gallery.length, 2);
+  assert.equal(movie.gallery[1].label, 'Ảnh hậu trường');
+  assert.equal(normalizeMovie({ trailer_url: 'javascript:bad' }).trailerUrl, '');
 });

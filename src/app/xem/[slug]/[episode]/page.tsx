@@ -1,9 +1,11 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { pageMovie } from '@/server/page-movie';
 import { selectedIndex } from '@/lib/movie-data.mjs';
 import { VideoPlayer } from '@/components/player/video-player';
 import { EpisodeList } from '@/components/player/episode-list';
+import { MovieSeasonPicker } from '@/components/player/movie-season-picker';
 import type { SearchParams } from '@/types/movie';
 
 type Props = { params: Promise<{ slug: string; episode: string }>; searchParams: SearchParams };
@@ -44,6 +46,9 @@ export default async function Watch({ params, searchParams }: Props) {
           {episode < items.length - 1 && <Link className="btn primary" href={href(episode + 1)}>Tập tiếp</Link>}
         </div>
       </div>
+      <Suspense fallback={<p className="muted" role="status">Đang tải các phần phim…</p>}>
+        <MovieSeasonPicker movie={movie} watch />
+      </Suspense>
       <EpisodeList movie={movie} server={server} episode={episode} watch />
     </>
   );

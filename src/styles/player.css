@@ -41,7 +41,7 @@
 
 .player {
   aspect-ratio:16/9;
-  background:#050506;
+  background:#050b14;
   border:1px solid var(--line);
   border-radius:10px;
   overflow:hidden;
@@ -69,8 +69,8 @@
 }
 
 .selected {
-  background:var(--red)!important;
-  border-color:var(--red)!important;
+  background:var(--accent)!important;
+  border-color:var(--accent)!important;
   color:white!important;
 }
 

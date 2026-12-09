@@ -1,4 +1,4 @@
-# Phim Đêm — Next.js
+# XưởngPhim — Next.js
 
 Web phim dùng **Next.js App Router + React + TypeScript**, giữ giao diện và các chức năng của phiên bản trước: trang chủ, danh mục/thể loại/quốc gia, tìm kiếm, phân trang, chi tiết, chọn server/tập, trình phát nhúng và yêu thích.
 

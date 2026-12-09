@@ -26,3 +26,58 @@ test('rejects methods and unsupported endpoints before fetching',async()=>{
  const original=globalThis.fetch;globalThis.fetch=async()=>{throw Error('must not fetch');};
  try{assert.equal((await worker.fetch(new Request('https://site/api/danh-sach/phim-moi-cap-nhat',{method:'POST'}))).status,405);assert.equal((await worker.fetch(new Request('https://site/api/private'))).status,404);}finally{globalThis.fetch=original;}
 });
+
+test('anime endpoint fixes animation and Japan, caps twenty films and preserves pagination', () => {
+ const url=apiTarget(new URL('https://site/api/anime?page=2&limit=100&country=trung-quoc&token=secret'));
+ assert.equal(url.pathname,'/v1/api/danh-sach/hoat-hinh');
+ assert.equal(url.searchParams.get('country'),'nhat-ban');
+ assert.equal(url.searchParams.get('page'),'2');
+ assert.equal(url.searchParams.get('limit'),'20');
+ assert.equal(url.searchParams.get('sort_field'),'modified.time');
+ assert.equal(url.searchParams.get('sort_type'),'desc');
+ assert.equal(url.searchParams.has('token'),false);
+ const defaults=apiTarget(new URL('https://site/api/anime?page=-1'));
+ assert.equal(defaults.searchParams.get('page'),'1');
+ assert.equal(defaults.searchParams.get('limit'),'20');
+});
+
+test('anime proxy forwards the curated upstream request and rejects writes', async () => {
+ const original=globalThis.fetch;
+ let target;
+ globalThis.fetch=async url=>{target=new URL(url);return Response.json({status:'success',data:{items:[]}});};
+ try {
+  const response=await worker.fetch(new Request('https://site/api/anime?page=3'));
+  assert.equal(response.status,200);
+  assert.equal(target.pathname,'/v1/api/danh-sach/hoat-hinh');
+  assert.equal(target.searchParams.get('country'),'nhat-ban');
+  assert.equal(target.searchParams.get('page'),'3');
+  assert.equal((await worker.fetch(new Request('https://site/api/anime',{method:'POST'}))).status,405);
+ } finally {globalThis.fetch=original;}
+});
+
+test('Western action endpoint locks both filters and limits results to twenty', () => {
+ const url=apiTarget(new URL('https://site/api/bom-tan-au-my?page=2&limit=100&country=nhat-ban&category=tinh-cam&token=secret'));
+ assert.equal(url.pathname,'/v1/api/the-loai/hanh-dong');
+ assert.equal(url.searchParams.get('country'),'au-my');
+ assert.equal(url.searchParams.get('category'),'hanh-dong');
+ assert.equal(url.searchParams.get('limit'),'20');
+ assert.equal(url.searchParams.get('page'),'2');
+ assert.equal(url.searchParams.get('sort_field'),'modified.time');
+ assert.equal(url.searchParams.has('token'),false);
+ const defaults=apiTarget(new URL('https://site/api/bom-tan-au-my'));
+ assert.equal(defaults.searchParams.get('limit'),'20');
+ assert.equal(defaults.searchParams.get('page'),'1');
+});
+
+test('Western action proxy reads the filtered source and rejects writes', async () => {
+ const original=globalThis.fetch;
+ let target;
+ globalThis.fetch=async url=>{target=new URL(url);return Response.json({status:'success',data:{items:[]}});};
+ try {
+  const response=await worker.fetch(new Request('https://site/api/bom-tan-au-my'));
+  assert.equal(response.status,200);
+  assert.equal(target.searchParams.get('country'),'au-my');
+  assert.equal(target.pathname,'/v1/api/the-loai/hanh-dong');
+  assert.equal((await worker.fetch(new Request('https://site/api/bom-tan-au-my',{method:'POST'}))).status,405);
+ } finally {globalThis.fetch=original;}
+});

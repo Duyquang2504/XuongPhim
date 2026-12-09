@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const owner = '11111111-1111-4111-8111-111111111111';
-async function mockAccount(page: Page, failRead = false) {
+async function mockAccount(page: Page, failRead = false, options: { position?: number; duration?: number; failDelete?: boolean } = {}) {
   const row = { user_id: owner, movie_slug: 'progress-demo', title: 'Phim đang xem', episode: 0, server: 0, episode_name: 'Tập 1', position: 290, duration: 900, completed: false };
-  let stored = { ...row };
+  let stored = { ...row, position: options.position ?? row.position, duration: options.duration ?? row.duration };
+  let deleted = false;
   const writes: Record<string, unknown>[] = [];
   await page.addInitScript(({ owner }) => {
     if (!localStorage.getItem('test-session-seeded')) {
@@ -28,6 +29,14 @@ async function mockAccount(page: Page, failRead = false) {
     const request = route.request();
     if (request.url().includes('/auth/v1/logout')) return route.fulfill({ status: 204 });
     if (request.url().includes('/rest/v1/watch_progress')) {
+      if (request.method() === 'DELETE') {
+        const url = new URL(request.url());
+        expect(url.searchParams.get('user_id')).toBe(`eq.${owner}`);
+        expect(url.searchParams.get('movie_slug')).toBe('eq.progress-demo');
+        if (options.failDelete) return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ message: 'Delete failed' }) });
+        deleted = true;
+        return route.fulfill({ contentType: 'application/json', body: JSON.stringify([{ movie_slug: stored.movie_slug }]) });
+      }
       if (request.method() === 'POST') {
         const body = request.postDataJSON();
         writes.push(body); stored = { ...stored, ...body };
@@ -35,19 +44,38 @@ async function mockAccount(page: Page, failRead = false) {
       }
       if (failRead) return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ message: 'Test unavailable' }) });
       const single = request.headers().accept?.includes('object');
-      return route.fulfill({ contentType: 'application/json', body: JSON.stringify(single ? stored : stored.completed ? [] : [stored]) });
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify(single ? stored : stored.completed || deleted ? [] : [stored]) });
     }
     return route.fulfill({ status: 400, contentType: 'application/json', body: '{}' });
   });
   return writes;
 }
 
-test('account history links to the saved episode and clears on sign out', async ({ page }) => {
+test('account history links to the saved episode and clears on sign out', async ({ page }, testInfo) => {
   await mockAccount(page);
   await page.goto('/');
+  const avatar = page.getByRole('button', { name: 'Mở menu tài khoản', exact: true });
+  await avatar.click();
   await expect(page.getByText('Người xem thử', { exact: true })).toBeVisible();
-  await expect(page.getByText('Tiếp tục từ 4:50')).toBeVisible();
+  const avatarBox = await avatar.boundingBox();
+  const panelBox = await page.locator('#account-panel').boundingBox();
+  expect(avatarBox).not.toBeNull();
+  expect(panelBox).not.toBeNull();
+  expect(Math.abs(panelBox!.y - (avatarBox!.y + avatarBox!.height + 8))).toBeLessThan(1);
+  expect(Math.abs(panelBox!.x + panelBox!.width - avatarBox!.x - avatarBox!.width)).toBeLessThan(1);
+  expect(panelBox!.x).toBeGreaterThanOrEqual(0);
+  await expect(page.locator('#account-panel').getByRole('link', { name: /Phim đang xem/ })).toHaveAttribute('href', '/dang-xem');
+  await expect(page.locator('#account-panel').getByRole('link', { name: /Phim yêu thích/ })).toHaveAttribute('href', '/yeu-thich');
+  await page.screenshot({ path: testInfo.outputPath('account-menu.png') });
+  await page.keyboard.press('Escape');
+  await expect(avatar).toHaveAttribute('aria-expanded', 'false');
+  await expect(avatar).toBeFocused();
+  const card = page.locator('.continue-card');
+  await expect(card.getByRole('img', { name: 'Phim đang xem' })).toBeVisible();
+  await expect(card.locator('img')).toHaveJSProperty('naturalWidth', 400);
+  await expect(card.locator('.continue-time')).toHaveCount(0);
   await expect(page.getByRole('link', { name: /Phim đang xem/ })).toHaveAttribute('href', '/xem/progress-demo/0?server=0');
+  await avatar.click();
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Đăng nhập Google' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Tiếp tục xem' })).toHaveCount(0);
@@ -75,6 +103,46 @@ test('HLS resumes at 4:50, saves on pause and hides completed movies', async ({ 
   await expect(page.getByText('Phim bạn đang xem sẽ xuất hiện ở đây.')).toBeVisible();
 });
 
+test('card opens the saved episode without a time panel or play overlay', async ({ page }, testInfo) => {
+  await mockAccount(page, false, { position: 0, duration: 0 });
+  await page.goto('/');
+  const card = page.locator('.continue-card');
+  await expect(card.locator('.continue-time')).toHaveCount(0);
+  const canHover = await page.evaluate(() => matchMedia('(hover:hover) and (pointer:fine)').matches);
+  await expect(card.getByRole('button')).toHaveCSS('opacity', canHover ? '0' : '1');
+  await card.hover();
+  await expect(card.getByRole('button')).toHaveCSS('opacity', '1');
+  await expect.poll(() => card.locator('.poster').evaluate(element => getComputedStyle(element, '::after').content)).toBe('""');
+  await expect.poll(() => card.locator('.poster').evaluate(element => getComputedStyle(element, '::after').opacity)).toBe('1');
+  await expect(card.locator('img')).toHaveJSProperty('naturalWidth', 400);
+  await card.screenshot({ path: testInfo.outputPath('continue-card.png') });
+  await card.getByRole('link').click();
+  await expect(page).toHaveURL(/\/xem\/progress-demo\/0\?server=0$/);
+});
+
+test('removing a movie deletes its account history and stays removed after reload', async ({ page }) => {
+  await mockAccount(page);
+  await page.goto('/');
+  await page.locator('.continue-card').hover();
+  await page.getByRole('button', { name: 'Xóa Phim đang xem khỏi tiếp tục xem', exact: true }).click();
+  await expect(page.locator('.continue-card')).toHaveCount(0);
+  await expect(page.getByText('Phim bạn đang xem sẽ xuất hiện ở đây.')).toBeVisible();
+  await expect(page).toHaveURL('http://localhost:3100/');
+  await page.reload();
+  await expect(page.getByText('Phim bạn đang xem sẽ xuất hiện ở đây.')).toBeVisible();
+});
+
+test('failed removal keeps the movie and allows retry', async ({ page }) => {
+  await mockAccount(page, false, { failDelete: true });
+  await page.goto('/');
+  const remove = page.getByRole('button', { name: 'Xóa Phim đang xem khỏi tiếp tục xem', exact: true });
+  await page.locator('.continue-card').hover();
+  await remove.click();
+  await expect(page.locator('.continue-card')).toHaveCount(1);
+  await expect(page.locator('.continue-card').getByRole('alert')).toHaveText('Chưa xóa được phim. Vui lòng thử lại.');
+  await expect(remove).toBeEnabled();
+});
+
 test('history errors and invalid OAuth callbacks show useful messages', async ({ page }) => {
   await mockAccount(page, true);
   await page.goto('/');
@@ -99,6 +167,24 @@ test('OAuth callback exchanges its code once and returns to the home page', asyn
   });
   await page.goto('/auth/callback?code=test-code');
   await expect(page).toHaveURL('http://localhost:3100/');
-  await expect(page.getByRole('button', { name: 'Đăng xuất', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Mở menu tài khoản', exact: true })).toBeVisible();
   expect(exchanges).toBe(1);
+});
+
+test('account menu navigates to watching and favorites, and closes outside', async ({ page }) => {
+  await mockAccount(page);
+  await page.goto('/');
+  const avatar = page.getByRole('button', { name: 'Mở menu tài khoản', exact: true });
+  await avatar.click();
+  await page.locator('#account-panel').getByRole('link', { name: /Phim đang xem/ }).click();
+  await expect(page).toHaveURL(/\/dang-xem$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Phim đang xem' })).toBeVisible();
+  await expect(page.locator('.continue-card')).toHaveCount(1);
+  await expect(page.locator('#account-panel')).toHaveCount(0);
+  await avatar.click();
+  await page.locator('#account-panel').getByRole('link', { name: /Phim yêu thích/ }).click();
+  await expect(page).toHaveURL(/\/yeu-thich$/);
+  await avatar.click();
+  await page.locator('main h1').click();
+  await expect(avatar).toHaveAttribute('aria-expanded', 'false');
 });

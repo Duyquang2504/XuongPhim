@@ -11,7 +11,12 @@ export function createFixtureServer() {
     };
     if (url.pathname === '/poster.svg' || url.pathname === '/images/poster.svg') {
       response.writeHead(200, { 'Content-Type': 'image/svg+xml' });
-      response.end('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#5c263a"/><stop offset="1" stop-color="#171b2d"/></linearGradient></defs><path fill="url(#g)" d="M0 0h400v600H0z"/><text x="200" y="300" text-anchor="middle" fill="white" font-size="32">PHIM ĐÊM</text></svg>');
+      response.end('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#5c263a"/><stop offset="1" stop-color="#171b2d"/></linearGradient></defs><path fill="url(#g)" d="M0 0h400v600H0z"/><text x="200" y="300" text-anchor="middle" fill="white" font-size="32">XƯỞNGPHIM</text></svg>');
+      return;
+    }
+    if (url.pathname === '/backdrop.svg') {
+      response.writeHead(200, { 'Content-Type': 'image/svg+xml' });
+      response.end('<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><defs><linearGradient id="g"><stop stop-color="#16243a"/><stop offset="1" stop-color="#82512b"/></linearGradient></defs><path fill="url(#g)" d="M0 0h1280v720H0z"/><circle cx="900" cy="290" r="150" fill="#ffb86c" opacity=".35"/></svg>');
       return;
     }
     if (url.pathname.startsWith('/player/')) {
@@ -21,8 +26,9 @@ export function createFixtureServer() {
     }
     const movie = (slug = 'dem-dien-anh', name = 'Đêm điện ảnh') => ({
       slug, name, origin_name: 'A Night at the Movies',
-      thumb_url: `${origin}/poster.svg`, poster_url: `${origin}/poster.svg`,
+      thumb_url: `${origin}/backdrop.svg`, poster_url: `${origin}/poster.svg`,
       quality: 'HD', lang: 'Vietsub', episode_current: 'Hoàn tất (2/2)',
+      year: 2026, tmdb: { id: '123', vote_average: 8.2 },
       time: '45 phút/tập', content: '<p>Một câu chuyện dành cho đêm nay.</p>',
       director: ['Đạo diễn mẫu'], actor: ['Diễn viên mẫu'],
       category: [{ name: 'Tình cảm', slug: 'tinh-cam' }],
@@ -35,6 +41,8 @@ export function createFixtureServer() {
         link_m3u8: url.pathname === '/phim/progress-demo' ? `${origin}/test-stream.m3u8` : '',
       })),
     }));
+    const seriesPart = number => ({ ...movie(`vu-tru-thu-nghiem-phan-${number}`, `Vũ Trụ Thử Nghiệm (Phần ${number})`),
+      origin_name: `Demo Universe (Season ${number})`, tmdb: { id: '2290', type: 'tv', season: number }, year: 2000 + number });
     if (url.pathname === '/the-loai') return json({ status: 'success', data: { items: [
       { slug: 'hanh-dong', name: 'Hành động' }, { slug: 'tinh-cam', name: 'Tình cảm' },
       { slug: 'hai-huoc', name: 'Hài hước' }, { slug: 'khoa-hoc', name: 'Khoa học' },
@@ -43,17 +51,40 @@ export function createFixtureServer() {
       { slug: 'han-quoc', name: 'Hàn Quốc' }, { slug: 'viet-nam', name: 'Việt Nam' },
     ] } });
     if (url.pathname === '/phim/khong-ton-tai') return json({ status: false, msg: 'Not found' }, 404);
-    if (url.pathname.startsWith('/phim/')) return json({ status: true, movie: movie(url.pathname.split('/').at(-1)), episodes });
+    if (url.pathname.startsWith('/phim/')) {
+      const slug = url.pathname.split('/').at(-1);
+      const season = slug.match(/^vu-tru-thu-nghiem-phan-([1-5])$/)?.[1];
+      if (season) return json({ status: true, movie: seriesPart(Number(season)), episodes });
+      const titles = { 'hanh-trinh-moi': 'Hành trình mới', 'phia-sau-anh-den': 'Phía sau ánh đèn', 'ngay-tro-ve': 'Ngày trở về', 'chuyen-dem': 'Chuyện đêm' };
+      return json({ status: true, movie: movie(slug, titles[slug]), episodes });
+    }
     const latest = url.pathname === '/danh-sach/phim-moi-cap-nhat';
     if (latest || /^\/v1\/api\/(danh-sach|the-loai|quoc-gia|tim-kiem)(\/|$)/.test(url.pathname)) {
       const keyword = url.searchParams.get('keyword');
+      if (keyword === 'Vũ Trụ Thử Nghiệm') return json({ status: 'success', data: {
+        items: [5, 4, 3, 2, 1].map(seriesPart),
+        params: { pagination: { totalItems: 5, totalItemsPerPage: 64, totalPages: 1, currentPage: 1 } },
+      } });
       if (keyword === 'loi-api') return json({ message: 'Fixture failure' }, 503);
       const page = Number(url.searchParams.get('page') || 1);
+      if (url.pathname === '/v1/api/the-loai/hanh-dong' && url.searchParams.get('country') === 'au-my') {
+        return json({ status: 'success', data: {
+          items: Array.from({ length: 20 }, (_, index) => ({ ...movie(`hanh-dong-au-my-${(page - 1) * 20 + index + 1}`, `Hành động Âu Mỹ ${index + 1}`), type: 'single', episode_current: 'Full', country: [{ name: 'Âu Mỹ', slug: 'au-my' }], category: [{ name: 'Hành động', slug: 'hanh-dong' }, { name: 'Phiêu lưu', slug: 'phieu-luu' }] })),
+          params: { pagination: { totalItems: 40, totalItemsPerPage: 20, currentPage: page, totalPages: 2 } },
+        } });
+      }
+      if (url.pathname === '/v1/api/danh-sach/hoat-hinh' && url.searchParams.get('country') === 'nhat-ban') {
+        return json({ status: 'success', data: {
+          items: Array.from({ length: 20 }, (_, index) => ({ ...movie(`anime-nhat-${(page - 1) * 20 + index + 1}`, `Anime Nhật ${index + 1}`), country: [{ name: 'Nhật Bản', slug: 'nhat-ban' }], category: [{ name: 'Hoạt hình', slug: 'hoat-hinh' }] })),
+          params: { pagination: { totalItems: 40, totalItemsPerPage: 20, currentPage: page, totalPages: 2 } },
+        } });
+      }
       const items = keyword === 'rong' ? [] : [movie(), movie('chuyen-dem', page > 1 ? 'Chuyện đêm — trang 2' : 'Chuyện đêm')];
-      if (latest) return json({ status: true, items, pagination: { totalItems: 4, totalItemsPerPage: 2, currentPage: page, totalPages: 2 } });
+      const extras = Array.from({ length: 13 }, (_, index) => movie(`phim-moi-${index + 1}`, `Phim mới ${index + 1}`));
+      if (latest) return json({ status: true, items: [...items, movie('hanh-trinh-moi', 'Hành trình mới'), movie('phia-sau-anh-den', 'Phía sau ánh đèn'), movie('ngay-tro-ve', 'Ngày trở về'), ...extras], pagination: { totalItems: 30, totalItemsPerPage: 15, currentPage: page, totalPages: 2 } });
       // Real v1 responses nest items and may omit totalPages.
       return json({ status: 'success', data: {
-        items: items.map(item => ({ ...item, poster_url: 'poster.svg', thumb_url: 'poster.svg' })),
+        items: (url.pathname.startsWith('/v1/api/danh-sach/') ? [...items, ...extras, movie('phim-moi-11', 'Phim mới 11'), movie('phim-moi-12', 'Phim mới 12'), movie('phim-moi-13', 'Phim mới 13')] : items).map(item => ({ ...item, poster_url: 'poster.svg', thumb_url: 'poster.svg' })),
         APP_DOMAIN_CDN_IMAGE: `${origin}/images/`,
         params: { pagination: { totalItems: items.length ? 4 : 0, totalItemsPerPage: 2, currentPage: page } },
       } });

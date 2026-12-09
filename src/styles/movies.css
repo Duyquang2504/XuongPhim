@@ -3,7 +3,7 @@
   border-radius:16px;
   overflow:hidden;
   position:relative;
-  background:radial-gradient(ellipse at 80% 20%,#4c2833,transparent 60%),linear-gradient(120deg,#24242d,#15161a);
+  background:radial-gradient(ellipse at 80% 20%,#593823,transparent 60%),linear-gradient(120deg,#16243a,#080f1c);
   display:flex;
   align-items:center;
   margin-bottom:44px;
@@ -22,7 +22,7 @@
   content:"";
   position:absolute;
   inset:0;
-  background:linear-gradient(90deg,#131419 4%,#131419d9 38%,#13141920 100%),linear-gradient(0deg,#13141980,transparent);
+  background:linear-gradient(90deg,#080f1c 4%,#080f1cd9 38%,#080f1c20 100%),linear-gradient(0deg,#080f1c80,transparent);
 }
 
 .hero-content {
@@ -40,7 +40,7 @@
 }
 
 .hero p {
-  color:#b6b7c1;
+  color:#a6b5c9;
   max-width:490px;
 }
 
@@ -48,7 +48,7 @@
   display:flex;
   flex-wrap:wrap;
   gap:12px;
-  color:#d0d0d6;
+  color:#c5d2e2;
   font-size:14px;
 }
 
@@ -72,9 +72,9 @@
   justify-content:center;
   align-items:center;
   gap:8px;
-  border:1px solid #45464f;
+  border:1px solid #25364d;
   border-radius:8px;
-  background:#282a31;
+  background:#16243a;
   color:white;
   padding:11px 20px;
   font-size:14px;
@@ -82,9 +82,11 @@
 }
 
 .btn.primary {
-  background:var(--red);
-  border-color:var(--red);
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--bg);
 }
+.btn.primary:hover { background:var(--accent-hover); border-color:var(--accent-hover); }
 
 .btn:hover {
   filter:brightness(1.16);
@@ -114,7 +116,7 @@
   display:inline-block;
   width:4px;
   height:22px;
-  background:var(--red);
+  background:var(--accent);
   border-radius:2px;
   margin-right:12px;
   vertical-align:middle;
@@ -136,7 +138,7 @@
   position:relative;
   border-radius:9px;
   overflow:hidden;
-  background:linear-gradient(140deg,#34303c,#202228);
+  background:linear-gradient(140deg,#20334e,#101b2d);
 }
 
 .poster img {
@@ -172,7 +174,7 @@
   top:9px;
   left:9px;
   font-size:11px;
-  background:#101113db;
+  background:#101b2ddb;
   border:1px solid #ffffff30;
   padding:2px 6px;
   border-radius:4px;
@@ -187,6 +189,7 @@
   color:white;
   text-shadow:0 1px 5px black;
 }
+.card-episode-status { display:flex; align-items:center; gap:8px; }
 
 .poster:before {
   content:"";
@@ -230,7 +233,7 @@
 }
 
 .save-mini.saved {
-  color:var(--red);
+  color:var(--accent);
 }
 
 .no-image {

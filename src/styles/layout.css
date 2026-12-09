@@ -3,41 +3,33 @@ header {
   position:sticky;
   top:0;
   z-index:20;
-  background:#101113f5;
+  background:#101b2df5;
   backdrop-filter:blur(15px);
 }
 
 .bar {
-  max-width:1440px;
+  max-width:var(--layout-max);
   margin:auto;
-  padding:20px 5%;
+  padding:20px var(--page-gutter);
   display:flex;
   align-items:center;
   gap:36px;
 }
 
 .logo {
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
   font-size:24px;
   font-weight:850;
   letter-spacing:-1px;
   white-space:nowrap;
 }
 
-.logo span {
-  color:var(--red);
-}
-
-.mark {
-  display:inline-grid;
-  place-items:center;
-  background:var(--red);
-  color:white;
-  border-radius:8px;
-  width:32px;
-  height:32px;
-  font-size:18px;
-  margin-right:9px;
-}
+.brand-mark { display:block; width:40px; height:40px; flex-shrink:0; }
+.logo .brand-name { display:block; color:var(--text); line-height:1.15; }
+.brand-name > span { color:var(--accent); }
+.brand-name small { display:block; margin-top:5px; font-size:7px; font-weight:600; letter-spacing:1.65px; color:var(--muted); }
 
 nav {
   display:flex;
@@ -51,15 +43,15 @@ nav a:hover,nav a.active {
 }
 
 nav a.active {
-  box-shadow:0 3px var(--red);
+  box-shadow:0 3px var(--accent);
   padding-bottom:5px;
 }
 
 .search {
   margin-left:auto;
   display:flex;
-  background:#202227;
-  border:1px solid #32343a;
+  background:#16243a;
+  border:1px solid #25364d;
   border-radius:9px;
   overflow:hidden;
   max-width:290px;
@@ -83,16 +75,16 @@ nav a.active {
 }
 
 .shell {
-  max-width:1440px;
+  max-width:var(--layout-max);
   margin:auto;
-  padding:32px 5% 70px;
+  padding:32px var(--page-gutter) 70px;
 }
 
 .eyebrow {
   text-transform:uppercase;
   letter-spacing:3px;
   font-size:12px;
-  color:var(--red);
+  color:var(--accent);
   font-weight:750;
 }
 
@@ -102,8 +94,8 @@ nav a.active {
 
 footer {
   border-top:1px solid var(--line);
-  padding:30px 5%;
-  max-width:1440px;
+  padding:30px var(--page-gutter);
+  max-width:var(--layout-max);
   margin:auto;
   display:flex;
   justify-content:space-between;
@@ -117,7 +109,7 @@ footer {
   bottom:25px;
   left:50%;
   transform:translateX(-50%);
-  background:#30323a;
+  background:#16243a;
   border:1px solid #555;
   padding:12px 24px;
   border-radius:9px;

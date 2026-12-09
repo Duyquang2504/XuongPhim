@@ -17,11 +17,12 @@ export const metadata: Metadata = {
         : "http://localhost:3000"),
   ),
   title: {
-    default: "Phim Đêm · Một bộ phim, một thế giới",
-    template: "%s · Phim Đêm",
+    default: "XưởngPhim · Một bộ phim, một thế giới",
+    template: "%s · XưởngPhim",
   },
   description:
-    "Phim Đêm — khám phá phim, tìm kiếm và lưu những bộ phim bạn yêu thích.",
+    "XưởngPhim — khám phá phim, tìm kiếm và lưu những bộ phim bạn yêu thích.",
+  applicationName: "XưởngPhim",
 };
 
 export default function RootLayout({
@@ -36,7 +37,7 @@ export default function RootLayout({
           Đến nội dung chính
         </a>
         <AccountProvider><FavoritesProvider>
-          <Suspense fallback={<header className="bar">Xưởng Phim</header>}>
+          <Suspense fallback={<header className="bar">XưởngPhim</header>}>
             <Header />
           </Suspense>
           {process.env.MOVIE_DEMO_MODE === "true" && (

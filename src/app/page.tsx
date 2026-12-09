@@ -1,33 +1,38 @@
-import Link from 'next/link';
 import { ContinueWatching } from '@/components/history/continue-watching';
 import { Suspense } from 'react';
 import { connection } from 'next/server';
-import { getMovies } from '@/services/movie-api';
+import { getMovie, getMovies } from '@/services/movie-api';
 import { groups } from '@/config/catalog';
 import { Hero } from '@/components/movies/hero';
-import { MovieGrid } from '@/components/movies/movie-grid';
+import { MovieShelf } from '@/components/movies/movie-shelf';
 import { CategoryRow } from '@/components/movies/category-row';
-import { Notice } from '@/components/ui/notice';
+import { AnimeRow } from '@/components/movies/anime-row';
+import { BlockbusterRow } from '@/components/movies/blockbuster-row';
 import Loading from './loading';
 
 export default async function Home() {
   await connection();
   const { items } = await getMovies('/danh-sach/phim-moi-cap-nhat?page=1');
+  const featured = await Promise.all(items.slice(0, 18).map(movie => getMovie(movie.slug).catch(() => movie)));
   return (
-    <>
-      {items[0] && <Hero movie={items[0]} />}
+    <div className="home-page">
+      {featured.length > 0 && <Hero movies={featured} />}
+      <div className="home-content" id="home-content">
       <ContinueWatching />
       <div className="eyebrow">Không gian điện ảnh của bạn</div>
-      <div className="section-head">
-        <h2>Mới lên sóng</h2>
-        <Link href="/danh-sach/phim-moi-cap-nhat">Xem tất cả</Link>
-      </div>
-      {items.length ? <MovieGrid movies={items.slice(0, 12)} /> : <Notice title="Chưa có phim"><p>Nguồn phim chưa có nội dung để hiển thị.</p></Notice>}
+      <MovieShelf title="Mới lên sóng" href="/danh-sach/phim-moi-cap-nhat" movies={items} />
       {groups.slice(0, 3).map(([slug, title]) => (
         <Suspense key={slug} fallback={<Loading />}>
           <CategoryRow slug={slug} title={title} />
         </Suspense>
       ))}
-    </>
+      <Suspense fallback={<Loading />}>
+        <AnimeRow />
+      </Suspense>
+      <Suspense fallback={<Loading />}>
+        <BlockbusterRow />
+      </Suspense>
+      </div>
+    </div>
   );
 }

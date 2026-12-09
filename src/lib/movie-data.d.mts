@@ -9,6 +9,8 @@ export function normalizeTaxonomy(input: unknown): [string, string][];
 export function pageNumber(value: unknown): number;
 export function selectedIndex(value: unknown, length: number): number;
 export function readFavorites(raw: string | null): Movie[];
+export function episodeLabel(movie: Movie): string;
+export function episodeStatus(movie: Movie): { label: string; ongoing: boolean };
 export function favoriteRecord(movie: Movie): {
   slug: string; name: string; origin_name: string; thumb_url: string;
   poster_url: string; episode_current: string; quality: string;

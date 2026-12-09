@@ -61,7 +61,7 @@
     letter-spacing:-1px;
   }
   .hero:after {
-    background:linear-gradient(90deg,#131419e8,#13141975);
+    background:linear-gradient(90deg,#080f1ce8,#080f1c75);
   }
   .grid {
     grid-template-columns:repeat(3,minmax(0,1fr));

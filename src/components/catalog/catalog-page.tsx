@@ -18,7 +18,9 @@ export async function CatalogPage({ kind, params, searchParams }: CatalogProps &
   const title = await getCatalogTitle(kind, slug);
   if (!title) notFound();
   const page = pageNumber((await searchParams).page);
-  const path = slug === 'phim-moi-cap-nhat' && kind === 'danh-sach'
+  const anime = slug === 'anime' && kind === 'danh-sach';
+  const blockbuster = slug === 'bom-tan-au-my' && kind === 'danh-sach';
+  const path = anime ? '/anime' : blockbuster ? '/bom-tan-au-my' : slug === 'phim-moi-cap-nhat' && kind === 'danh-sach'
     ? '/danh-sach/phim-moi-cap-nhat' : `/v1/api/${kind}/${slug}`;
-  return <Listing title={title} apiPath={`${path}?page=${page}`} pathname={`/${kind}/${slug}`} page={page} />;
+  return <Listing title={title} apiPath={`${path}?page=${page}${anime || blockbuster ? '&limit=20' : ''}`} pathname={`/${kind}/${slug}`} page={page} />;
 }

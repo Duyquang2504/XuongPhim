@@ -28,6 +28,15 @@ export function imageUrl(value, imageBase = 'https://phimimg.com/upload/vod/') {
 export function normalizeMovie(input, fallbackSlug = '', options = {}) {
   const m = object(input);
   const rawEpisodes = options.episodes ?? m.episodes;
+  const tmdb = object(m.tmdb);
+  const score = Number(tmdb.vote_average ?? tmdb.voteAverage ?? m.tmdbScore);
+  const season = tmdb.season ?? m.seasonNumber;
+  const rawCast = m.actor || m.castMembers || m.casts || m.cast;
+  const castMembers = (Array.isArray(rawCast) ? rawCast : typeof rawCast === 'string' ? rawCast.split(/[,;]/) : [])
+    .map(actor => typeof actor === 'string' ? { name: actor.trim(), character: '', photoUrl: '' } : {
+      name: text(actor?.name).trim(), character: text(actor?.character), photoUrl: safeUrl(actor?.photoUrl || actor?.profile_url || actor?.image),
+    }).filter(actor => actor.name);
+  const rawGallery = Array.isArray(m.images) ? m.images : Array.isArray(m.gallery) ? m.gallery : [];
   const categoryNames = Array.isArray(m.category)
     ? m.category.map(c => text(c?.name)).filter(Boolean)
     : Object.values(object(m.category)).flatMap(c => Array.isArray(c?.list) ? c.list.map(x => text(x?.name)) : []).filter(Boolean);
@@ -38,10 +47,20 @@ export function normalizeMovie(input, fallbackSlug = '', options = {}) {
     posterUrl: imageUrl(m.poster_url || m.posterUrl || m.thumb_url, options.imageBase),
     backdropUrl: imageUrl(m.thumb_url || m.backdropUrl || m.poster_url || m.posterUrl, options.imageBase),
     quality: text(m.quality), language: text(m.lang || m.language),
+    year: /^\d{4}$/.test(text(m.year)) ? text(m.year) : '',
+    tmdbScore: Number.isFinite(score) && score > 0 && score <= 10 ? score : undefined,
+    tmdbId: /^\d+$/.test(text(tmdb.id || m.tmdbId)) ? text(tmdb.id || m.tmdbId) : '',
+    tmdbType: ['tv', 'movie'].includes(tmdb.type || m.tmdbType) ? tmdb.type || m.tmdbType : undefined,
+    seasonNumber: season !== null && season !== undefined && season !== '' && Number.isSafeInteger(Number(season)) && Number(season) >= 0 ? Number(season) : undefined,
     currentEpisode: text(m.episode_current || m.current_episode || m.currentEpisode),
+    totalEpisodes: text(m.episode_total || m.totalEpisodes),
+    type: text(m.type),
     duration: text(m.time) || text(m.duration),
     description: plainText(m.description || m.content),
-    director: names(m.director), cast: names(m.actor || m.casts || m.cast),
+    director: names(m.director), cast: castMembers.map(actor => actor.name).join(', '), castMembers,
+    countries: Array.isArray(m.country || m.countries) ? (m.country || m.countries).map(country => typeof country === 'string' ? country : text(country?.name)).filter(Boolean) : [],
+    trailerUrl: safeUrl(m.trailer_url || m.trailerUrl), status: text(m.status),
+    gallery: rawGallery.map((entry, index) => ({ url: safeUrl(typeof entry === 'string' ? entry : entry?.url || entry?.src), label: text(entry?.label) || `Ảnh phim ${index + 1}` })).filter(entry => entry.url),
     categories: Array.isArray(m.categories) ? m.categories.map(text) : categoryNames,
     servers: Array.isArray(rawEpisodes) ? rawEpisodes.map((raw, i) => {
       const s = object(raw);
@@ -104,4 +123,26 @@ export function favoriteRecord(movie) {
   return { slug: movie.slug, name: movie.title, origin_name: movie.originalTitle,
     poster_url: movie.posterUrl, thumb_url: movie.backdropUrl,
     episode_current: movie.currentEpisode, quality: movie.quality };
+}
+
+export function episodeLabel(movie) {
+  const current = text(movie.currentEpisode).trim();
+  if (movie.type === 'single' || /\bfull\b/i.test(current)) return 'Full';
+  const pair = current.match(/(\d+)\s*\/\s*(\d+|\?)/);
+  if (pair) return `${pair[1]}/${pair[2] === '?' ? 'Đang tiến hành' : pair[2]}`;
+  const total = text(movie.totalEpisodes).match(/^\s*(\d+)/)?.[1];
+  const watched = current.match(/(?:tập|tap|ep(?:isode)?)\s*(\d+)/i)?.[1] || current.match(/^\s*(\d+)\s*$/)?.[1];
+  if (watched) return `${watched}/${total || 'Đang tiến hành'}`;
+  if (total && /hoàn tất|hoàn thành|completed/iu.test(current)) return `${total}/${total}`;
+  return 'Đang tiến hành';
+}
+
+export function episodeStatus(movie) {
+  const label = episodeLabel(movie);
+  const ratio = label.match(/^(\d+)\/(\d+)$/);
+  if (ratio && Number(ratio[2]) === 0) return { label: `${ratio[1]}/`, ongoing: true };
+  return {
+    label: label.replace('Đang tiến hành', ''),
+    ongoing: label.includes('Đang tiến hành') || Boolean(ratio && Number(ratio[1]) < Number(ratio[2])),
+  };
 }

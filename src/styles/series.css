@@ -1,0 +1,8 @@
+.season-section { margin:25px 0 18px; }
+.season-picker { display:flex; flex-direction:column; gap:9px; max-width:850px; padding:18px; border:1px solid var(--line); border-radius:13px; background:var(--header); }
+.season-picker label { color:var(--muted); font-size:13px; font-weight:650; }
+.season-picker select { width:100%; min-width:0; min-height:48px; padding:11px 38px 11px 14px; border:1px solid #ff8a3d55; border-radius:9px; background:var(--panel); color:var(--text); font-size:15px; cursor:pointer; text-overflow:ellipsis; }
+.season-picker select:hover { border-color:var(--accent); }
+.season-picker select:disabled { opacity:.65; cursor:wait; }
+.season-picker p, .season-notice { margin:4px 0 0; color:var(--muted); font-size:13px; }
+@media (max-width:600px) { .season-picker { padding:13px; } .season-picker select { font-size:14px; } }
