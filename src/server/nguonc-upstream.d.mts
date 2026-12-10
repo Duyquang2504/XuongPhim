@@ -1,0 +1,9 @@
+export interface NguoncResponse {
+  status?: string;
+  movie?: unknown;
+  items?: unknown[];
+  paginate?: { items_per_page?: number | string; total_items?: number | string; total_page?: number | string };
+}
+export function nguoncTarget(path: string, base?: string): URL;
+export function nguoncErrorCode(error: unknown): string;
+export function requestNguonc(path: string, base?: string, options?: { fresh?: boolean; fetchImpl?: typeof fetch }): Promise<NguoncResponse | null>;

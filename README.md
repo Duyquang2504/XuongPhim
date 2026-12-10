@@ -190,3 +190,10 @@ Tìm kiếm và kết quả nhanh dùng cả hai nguồn, gộp các bản trùn
 phù hợp với từ khóa. Các trang API NguồnC được gom về cùng kích thước 24 phim
 với KKPhim trước khi ghép kết quả; không bỏ các trang API nằm giữa. Phim chỉ có
 trên NguồnC vẫn mở được trang chi tiết và trình phát hiện tại.
+
+Nếu NguồnC chỉ mất sau khi deploy, kiểm tra biến môi trường Production
+`NGUONC_API_BASE_URL=https://phim.nguonc.com` rồi redeploy. Bỏ trống biến này
+cũng dùng đúng nguồn mặc định; URL có hậu tố `/api` được chuẩn hóa tự động.
+Mở `/api/health?check=nguonc` trên bản deploy để kiểm tra trực tiếp từ máy chủ:
+`nguonc.code` phân biệt `HTTP_403`, `HTTP_429`, `TIMEOUT`, `ENOTFOUND`,
+`INVALID_JSON`, v.v. Lỗi nguồn cũng được ghi ở runtime log với tiền tố `[NguonC]`.

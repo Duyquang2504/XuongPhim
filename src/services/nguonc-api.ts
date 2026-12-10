@@ -2,17 +2,10 @@ import 'server-only';
 import { cache } from 'react';
 import { normalizeDetail, normalizeList } from '@/lib/movie-data.mjs';
 import type { Movie } from '@/types/movie';
+import { requestNguonc } from '@/server/nguonc-upstream.mjs';
 
 async function request(path: string) {
-  const base = process.env.NGUONC_API_BASE_URL || 'https://phim.nguonc.com';
-  const response = await fetch(`${base.replace(/\/$/, '')}/api/${path}`, {
-    headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10000), next: { revalidate: 60 },
-  });
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error('NguồnC hiện chưa phản hồi.');
-  const data = await response.json();
-  if (data?.status !== 'success') throw new Error('NguồnC trả về dữ liệu không hợp lệ.');
-  return data;
+  return requestNguonc(path, process.env.NGUONC_API_BASE_URL || undefined);
 }
 export const getNguoncMovie = cache(async (slug: string): Promise<Movie | null> => {
   if (!/^[a-z0-9-]+$/.test(slug)) return null;
