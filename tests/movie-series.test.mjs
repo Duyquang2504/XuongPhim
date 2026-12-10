@@ -50,6 +50,26 @@ test('normalization preserves season zero and ignores null, malformed and missin
   }
 });
 
+test('explicit names and slugs override incorrect default season metadata', () => {
+  for (const season of [2, 3, 7, 10]) {
+    assert.equal(seriesIdentity(part(season, { tmdb: { type: 'tv', season: 1 } })).season, season);
+    const numbered = normalizeMovie({ slug: `timeline-${season}`, name: `Dòng Thời Gian ${season}`, origin_name: 'Timeline', type: 'series', tmdb: { type: 'tv', season: 1 } });
+    assert.equal(seriesIdentity(numbered).season, season);
+    assert.equal(seriesIdentity(numbered).title, 'Dòng Thời Gian');
+  }
+  assert.equal(seriesIdentity(normalizeMovie({ slug: 'timeline-phan-7', name: 'Dòng Thời Gian', tmdb: { season: 1 } })).season, 7);
+  assert.equal(seriesIdentity(normalizeMovie({ slug: 'timeline', name: 'Dòng Thời Gian', origin_name: 'Timeline (Season 4)', tmdb: { season: 1 } })).season, 4);
+  assert.equal(seriesIdentity(normalizeMovie({ slug: 'apollo-13', name: 'Apollo 13', tmdb: { type: 'movie' } })), null);
+  assert.equal(seriesIdentity(part(0, { tmdb: { type: 'tv', season: 1 } })).season, 0);
+});
+
+test('provider aliases do not duplicate parts and keep the currently opened slug', () => {
+  const current = normalizeMovie({ slug: 'timeline-3', name: 'Dòng Thời Gian 3', origin_name: 'Timeline: Return', tmdb: { id: 100, type: 'tv', season: 1 } });
+  const alias = normalizeMovie({ slug: 'timeline-phan-3', name: 'Dòng Thời Gian (Phần 3)', original_name: 'Timeline: Return', tmdb: { id: 200, type: 'tv', season: 3 } });
+  assert.equal(sameSeries(current, alias), true);
+  assert.deepEqual(sortSeriesParts([current, alias]).map(movie => movie.slug), ['timeline-3']);
+});
+
 test('season dropdown labels include the title, year and true total rather than loaded episodes', () => {
   const movie = part(1, { year: 2004, episode_total: '20' });
   assert.equal(seasonOptionLabel(movie), 'Trận Chiến Xuyên Vũ Trụ (Phần 1) · 2004 · 20 tập');

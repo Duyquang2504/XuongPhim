@@ -1,0 +1,42 @@
+{
+    "status": "success",
+    "paginate": {
+        "current_page": 1,
+        "total_page": 1,
+        "total_items": 1,
+        "items_per_page": 10
+    },
+    "items": [
+        {
+            "id": "eyJpdiI6IjI0Z0dacmFrd3Qxc1MrRnJuQ0NUSFE9PSIsInZhbHVlIjoiRlRpSE9XRjFzZTZ2SGRicG1sc1htdz09IiwibWFjIjoiODliZjYzMTI1ODA4YjhkZDIxYjIyOWIyOWEyNDNlMGMyODEwNDNiY2JkZTgyZTQwYTBjNjFmMGZlYTdhMWZkZCJ9",
+            "name": "Mất Dấu (Phần 2)",
+            "original_name": "Line Walker: The Prelude",
+            "slug": "mat-dau-phan-2",
+            "year": 2016,
+            "description": "Trác Khải là giám đốc cấp cao phòng tình báo hình sự. Chưa hết đau thương khi đồng đội hy sinh trong một vụ nổ thì bạn thân Lê Thụy Quyền bị sát hại một cách bí ẩn. Trác Khải cùng nữ cảnh sát nằm vùng Trịnh Thục Mai lập ra đội \"tình báo bình dân\" để điều tra cái chết của Thụy Quyền và tập đoàn xã hội đen lớn nhất Hồng Kông.",
+            "total_episodes": 30,
+            "current_episode": "Hoàn tất (30/30)",
+            "time": "45 phút/tập",
+            "quality": "HD",
+            "language": "Lồng Tiếng",
+            "director": "Tô Vạn Thông, Tô Gia Mẫn",
+            "casts": "Tuyên Huyên, Miêu Kiều Vỹ, Trần Hào, Viên Vỹ Hào, Hứa Thiệu Hùng",
+            "tmdb": {
+                "id": null,
+                "type": null,
+                "season": null,
+                "url": null
+            },
+            "imdb": {
+                "id": null,
+                "url": null
+            },
+            "thumb_url": "https://img.nguonc.com/images/img-65aac9bcfa11d9f07578abbba729df6b7376959e3d5b009bdd2db5596b2d5b5a.jpg",
+            "thumb_url_webp": "https://img.nguonc.com/images/img-bd26e28d8d28b573dfb1bd255df1819bbf5675b97284dc60e4240d89d2ceccef.webp",
+            "poster_url": "https://img.nguonc.com/images/img-c98a30361ebb4c56cbf36d5ca170ec4cd2b20b81de8e66d2d092bad4cb0cb08b.jpg",
+            "poster_url_webp": "https://img.nguonc.com/images/img-2ba8d220671e99ebb6bf189065d495af241472f466b3cfb1dfb80b96749fd6a5.webp",
+            "created": "2023-08-23T06:24:51.000000Z",
+            "modified": "2024-12-22T05:34:02.000000Z"
+        }
+    ]
+}

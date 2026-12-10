@@ -1,6 +1,8 @@
 import type { Movie, MovieList } from '../types/movie';
 export function safeUrl(value: unknown): string;
 export function plainText(value: unknown): string;
+export function formatEpisodeName(value: unknown, index?: number): string;
+export function isFeatureMovie(movie: Movie): boolean;
 export function imageUrl(value: unknown, imageBase?: string): string;
 export function normalizeMovie(input: unknown, fallbackSlug?: string, options?: { imageBase?: string; episodes?: unknown }): Movie;
 export function normalizeList(input: unknown): MovieList;

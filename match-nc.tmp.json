@@ -1,0 +1,245 @@
+{
+    "status": "success",
+    "movie": {
+        "id": "b7644abae9d51f072401f013b5d42d53",
+        "name": "Mất Dấu (Phần 2)",
+        "original_name": "Line Walker: The Prelude",
+        "slug": "mat-dau-phan-2",
+        "year": 2016,
+        "description": "Trác Khải là giám đốc cấp cao phòng tình báo hình sự. Chưa hết đau thương khi đồng đội hy sinh trong một vụ nổ thì bạn thân Lê Thụy Quyền bị sát hại một cách bí ẩn. Trác Khải cùng nữ cảnh sát nằm vùng Trịnh Thục Mai lập ra đội \"tình báo bình dân\" để điều tra cái chết của Thụy Quyền và tập đoàn xã hội đen lớn nhất Hồng Kông.",
+        "total_episodes": 30,
+        "current_episode": "Hoàn tất (30/30)",
+        "time": "45 phút/tập",
+        "quality": "HD",
+        "language": "Lồng Tiếng",
+        "director": "Tô Vạn Thông, Tô Gia Mẫn",
+        "casts": "Tuyên Huyên, Miêu Kiều Vỹ, Trần Hào, Viên Vỹ Hào, Hứa Thiệu Hùng",
+        "category": {
+            "1": {
+                "group": {
+                    "id": "c4ca4238a0b923820dcc509a6f75849b",
+                    "name": "Định dạng"
+                },
+                "list": [
+                    {
+                        "id": "eccbc87e4b5ce2fe28308fd9f2a7baf3",
+                        "name": "Phim bộ"
+                    }
+                ]
+            },
+            "2": {
+                "group": {
+                    "id": "1679091c5a880faf6fb5e6087eb1b2dc",
+                    "name": "Thể loại"
+                },
+                "list": [
+                    {
+                        "id": "8f14e45fceea167a5a36dedd4bea2543",
+                        "name": "Hành động"
+                    },
+                    {
+                        "id": "6512bd43d9caa6e02c990b0a82652dca",
+                        "name": "Hình sự"
+                    }
+                ]
+            },
+            "3": {
+                "group": {
+                    "id": "8e296a067a37563370ded05f5a3bf3ec",
+                    "name": "Năm"
+                },
+                "list": [
+                    {
+                        "id": "d67d8ab4f4c10bf22aa353e27879133c",
+                        "name": "2016"
+                    }
+                ]
+            },
+            "4": {
+                "group": {
+                    "id": "67c6a1e7ce56d3d6fa748ab6d9af3fd7",
+                    "name": "Quốc gia"
+                },
+                "list": [
+                    {
+                        "id": "e2c420d928d4bf8ce0ff2ec19b371514",
+                        "name": "Hồng Kông"
+                    }
+                ]
+            }
+        },
+        "tmdb": {
+            "id": null,
+            "type": null,
+            "season": null,
+            "url": null
+        },
+        "imdb": {
+            "id": null,
+            "url": null
+        },
+        "thumb_url": "https://img.nguonc.com/images/img-65aac9bcfa11d9f07578abbba729df6b7376959e3d5b009bdd2db5596b2d5b5a.jpg",
+        "thumb_url_webp": "https://img.nguonc.com/images/img-bd26e28d8d28b573dfb1bd255df1819bbf5675b97284dc60e4240d89d2ceccef.webp",
+        "poster_url": "https://img.nguonc.com/images/img-c98a30361ebb4c56cbf36d5ca170ec4cd2b20b81de8e66d2d092bad4cb0cb08b.jpg",
+        "poster_url_webp": "https://img.nguonc.com/images/img-2ba8d220671e99ebb6bf189065d495af241472f466b3cfb1dfb80b96749fd6a5.webp",
+        "created": "2023-08-23T06:24:51.000000Z",
+        "modified": "2024-12-22T05:34:02.000000Z",
+        "episodes": [
+            {
+                "server_name": "Lồng Tiếng #1",
+                "items": [
+                    {
+                        "name": "1",
+                        "slug": "tap-1",
+                        "embed": "https://embed12.streamc.xyz/embed.php?hash=db6948d47a4ad48b1cafc0a1690e1564"
+                    },
+                    {
+                        "name": "2",
+                        "slug": "tap-2",
+                        "embed": "https://embed15.streamc.xyz/embed.php?hash=ad189c6cf42d301f8263f5f7abc2ae1f"
+                    },
+                    {
+                        "name": "3",
+                        "slug": "tap-3",
+                        "embed": "https://embed16.streamc.xyz/embed.php?hash=39cfee690f7af6576187f813af6c5db1"
+                    },
+                    {
+                        "name": "4",
+                        "slug": "tap-4",
+                        "embed": "https://embed16.streamc.xyz/embed.php?hash=c65e76635406abc152cbd9f99cc298d0"
+                    },
+                    {
+                        "name": "5",
+                        "slug": "tap-5",
+                        "embed": "https://embed16.streamc.xyz/embed.php?hash=9c6858bf88a597e0442b8da18838fc55"
+                    },
+                    {
+                        "name": "6",
+                        "slug": "tap-6",
+                        "embed": "https://embed16.streamc.xyz/embed.php?hash=4399220debb9e329a94fac91c5ff98ea"
+                    },
+                    {
+                        "name": "7",
+                        "slug": "tap-7",
+                        "embed": "https://embed16.streamc.xyz/embed.php?hash=204ac522318e4cda061f7cbeebe8cc94"
+                    },
+                    {
+                        "name": "8",
+                        "slug": "tap-8",
+                        "embed": "https://embed16.streamc.xyz/embed.php?hash=10fcdf26a176e0b196b7361720438136"
+                    },
+                    {
+                        "name": "9",
+                        "slug": "tap-9",
+                        "embed": "https://embed16.streamc.xyz/embed.php?hash=8818f6f20a8a3c1de560ace17a103eaa"
+                    },
+                    {
+                        "name": "10",
+                        "slug": "tap-10",
+                        "embed": "https://embed12.streamc.xyz/embed.php?hash=84e4cebe158eecdc865df974596127c8"
+                    },
+                    {
+                        "name": "11",
+                        "slug": "tap-11",
+                        "embed": "https://embed11.streamc.xyz/embed.php?hash=840fedd32365eb703b59da9e02eaa88b"
+                    },
+                    {
+                        "name": "12",
+                        "slug": "tap-12",
+                        "embed": "https://embed11.streamc.xyz/embed.php?hash=1d9f23c70eb69fa0a4964798f3631e8a"
+                    },
+                    {
+                        "name": "13",
+                        "slug": "tap-13",
+                        "embed": "https://embed11.streamc.xyz/embed.php?hash=4c6efac1704899fa942ae84e840d2d4e"
+                    },
+                    {
+                        "name": "14",
+                        "slug": "tap-14",
+                        "embed": "https://embed11.streamc.xyz/embed.php?hash=dde1fccb210e48a622e13625ea4b12ad"
+                    },
+                    {
+                        "name": "15",
+                        "slug": "tap-15",
+                        "embed": "https://embed11.streamc.xyz/embed.php?hash=dc23e845ecaf5e62c676a52988fbab89"
+                    },
+                    {
+                        "name": "16",
+                        "slug": "tap-16",
+                        "embed": "https://embed11.streamc.xyz/embed.php?hash=12eb59f43ea2f76802b7ab558d1b757d"
+                    },
+                    {
+                        "name": "17",
+                        "slug": "tap-17",
+                        "embed": "https://embed15.streamc.xyz/embed.php?hash=62050030e756852192be20fc843c8b0a"
+                    },
+                    {
+                        "name": "18",
+                        "slug": "tap-18",
+                        "embed": "https://embed15.streamc.xyz/embed.php?hash=6c83a048ac7075d0032fc0aee9787a5f"
+                    },
+                    {
+                        "name": "19",
+                        "slug": "tap-19",
+                        "embed": "https://embed15.streamc.xyz/embed.php?hash=d3faff27b4e8de3d4ab3ff954e6b79ff"
+                    },
+                    {
+                        "name": "20",
+                        "slug": "tap-20",
+                        "embed": "https://embed15.streamc.xyz/embed.php?hash=9c4e66fcaf2dc5447fd46002f05f6123"
+                    },
+                    {
+                        "name": "21",
+                        "slug": "tap-21",
+                        "embed": "https://embed15.streamc.xyz/embed.php?hash=a801ce96b8cf1598edd8f80bdcfa35db"
+                    },
+                    {
+                        "name": "22",
+                        "slug": "tap-22",
+                        "embed": "https://embed15.streamc.xyz/embed.php?hash=583e36332034aa13fe8d99768f9db8d7"
+                    },
+                    {
+                        "name": "23",
+                        "slug": "tap-23",
+                        "embed": "https://embed14.streamc.xyz/embed.php?hash=2d6eab037583c049ec7bb4683384b2c7"
+                    },
+                    {
+                        "name": "24",
+                        "slug": "tap-24",
+                        "embed": "https://embed14.streamc.xyz/embed.php?hash=b60c5e9ce1b09e4022517e74d08f6884"
+                    },
+                    {
+                        "name": "25",
+                        "slug": "tap-25",
+                        "embed": "https://embed14.streamc.xyz/embed.php?hash=9ead52d42e06f377a3429e90344290d8"
+                    },
+                    {
+                        "name": "26",
+                        "slug": "tap-26",
+                        "embed": "https://embed14.streamc.xyz/embed.php?hash=7218746453042e093d32125ea4c790c3"
+                    },
+                    {
+                        "name": "27",
+                        "slug": "tap-27",
+                        "embed": "https://embed14.streamc.xyz/embed.php?hash=8f40e3a4a116e9ecb4a61af299f6e258"
+                    },
+                    {
+                        "name": "28",
+                        "slug": "tap-28",
+                        "embed": "https://embed14.streamc.xyz/embed.php?hash=9c2f6e028c5c21a6fb01223e89ae91ff"
+                    },
+                    {
+                        "name": "29",
+                        "slug": "tap-29",
+                        "embed": "https://embed14.streamc.xyz/embed.php?hash=daa72f009b1898bcbfeb70ca13cd856c"
+                    },
+                    {
+                        "name": "30",
+                        "slug": "tap-30",
+                        "embed": "https://embed16.streamc.xyz/embed.php?hash=145f0604ba01850436f78f1b056c3153"
+                    }
+                ]
+            }
+        ]
+    }
+}

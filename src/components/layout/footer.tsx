@@ -18,6 +18,6 @@ export function Footer() {
         {group.links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
       </nav>)}
     </div>
-    <div className="footer-bottom"><span>XưởngPhim · Không gian điện ảnh</span><span>Dữ liệu phim: KKPhim</span></div>
+    <div className="footer-bottom"><span>XưởngPhim · Không gian điện ảnh</span><span>Một khoảng nghỉ cho những câu chuyện hay.</span></div>
   </footer>;
 }

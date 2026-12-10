@@ -100,13 +100,14 @@ function Player({ url, hlsUrl, title, progress, userId }: Props & { userId?: str
       if (result.error) throw result.error;
     } catch { setMessage('Chưa lưu được tập phim. Vui lòng thử lại.'); }
   }
+  const status = message || (!userId ? 'Đăng nhập để đồng bộ tiến độ xem giữa các thiết bị.' : fallback ? '' : 'Tự động lưu tiến độ khi xem, tạm dừng và chuyển tập.');
   return <>
     <div className="player">
       {!fallback ? <video ref={videoRef} controls playsInline preload="metadata" aria-label={title} onError={() => setFallback(true)} /> : url ?
         <iframe src={url} title={title} onLoad={() => void rememberEpisode()} allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" /> :
         <div className="notice"><h2>Chưa có link phát phù hợp</h2><p>Hãy thử server hoặc tập phim khác.</p></div>}
     </div>
-    <p className="subline" role="status">{message || (!userId ? 'Đăng nhập để đồng bộ tiến độ xem giữa các thiết bị.' : fallback ? 'Trình phát nhúng: chỉ nhớ tập đã mở, không lưu được phút đang xem.' : 'Tự động lưu tiến độ khi xem, tạm dừng và chuyển tập.')}</p>
+    {status && <p className="subline" role="status">{status}</p>}
     {!fallback && url && <button className="btn" onClick={() => setFallback(true)}>Dùng trình phát nhúng nếu phim không chạy</button>}
   </>;
 }

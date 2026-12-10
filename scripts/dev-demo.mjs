@@ -12,7 +12,7 @@ const port = portIndex >= 0 ? process.argv[portIndex + 1] : '3000';
 console.log(`DEMO: dữ liệu mẫu, không phát phim thật. http://localhost:${port}`);
 const child = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '--port', port], {
   stdio: 'inherit',
-  env: { ...process.env, MOVIE_API_BASE_URL: apiOrigin, SITE_URL: `http://localhost:${port}`, MOVIE_DEMO_MODE: 'true' },
+  env: { ...process.env, MOVIE_API_BASE_URL: apiOrigin, NGUONC_API_BASE_URL: apiOrigin, SITE_URL: `http://localhost:${port}`, MOVIE_DEMO_MODE: 'true' },
 });
 let closing = false;
 function stop() {

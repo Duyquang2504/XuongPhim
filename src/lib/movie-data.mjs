@@ -12,6 +12,22 @@ export function plainText(value) {
     .replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'").replace(/&amp;/gi, '&').replace(/\s+/g, ' ').trim();
 }
+export function formatEpisodeName(value, index = 0) {
+  const name = plainText(value).trim();
+  if (/^full$/i.test(name)) return 'Bản đầy đủ';
+  const numbered = name.match(/^(?:(?:tập|tap|episode|ep\.?)\s*[-.:]?\s*)?(\d+(?:[.,]\d+)?)(\s*(?:[-–—].*|\(.*\)))?$/iu);
+  if (numbered) return `Tập ${numbered[1].replace(/^0+(?=\d)/, '')}${numbered[2] || ''}`;
+  return name || `Tập ${index + 1}`;
+}
+
+export function isFeatureMovie(movie) {
+  if (movie.type === 'series' || movie.type === 'tvshows') return false;
+  if (movie.type === 'single') return true;
+  if (movie.tmdbType === 'tv') return false;
+  if (movie.tmdbType === 'movie') return true;
+  return /^full$/i.test(movie.currentEpisode.trim()) && Number(movie.totalEpisodes) === 1 &&
+    movie.seasonNumber === undefined && movie.servers.every(server => server.episodes.length <= 1);
+}
 export function imageUrl(value, imageBase = 'https://phimimg.com/upload/vod/') {
   const source = text(value).trim();
   if (!source) return '';
@@ -40,6 +56,10 @@ export function normalizeMovie(input, fallbackSlug = '', options = {}) {
   const categoryNames = Array.isArray(m.category)
     ? m.category.map(c => text(c?.name)).filter(Boolean)
     : Object.values(object(m.category)).flatMap(c => Array.isArray(c?.list) ? c.list.map(x => text(x?.name)) : []).filter(Boolean);
+  const categoryYear = Object.values(object(m.category)).find(c => c?.group?.name === 'Năm')?.list?.[0]?.name;
+  const formats = Object.values(object(m.category)).find(c => c?.group?.name === 'Định dạng')?.list || [];
+  const formatTypes = { 'Phim lẻ': 'single', 'Phim bộ': 'series', 'TV Shows': 'tvshows', 'Hoạt hình': 'hoathinh' };
+  const categoryType = formats.map(item => formatTypes[text(item?.name)]).find(Boolean);
   return {
     slug: text(m.slug) || fallbackSlug,
     title: text(m.name) || text(m.title) || 'Chưa có tên phim',
@@ -47,14 +67,14 @@ export function normalizeMovie(input, fallbackSlug = '', options = {}) {
     posterUrl: imageUrl(m.poster_url || m.posterUrl || m.thumb_url, options.imageBase),
     backdropUrl: imageUrl(m.thumb_url || m.backdropUrl || m.poster_url || m.posterUrl, options.imageBase),
     quality: text(m.quality), language: text(m.lang || m.language),
-    year: /^\d{4}$/.test(text(m.year)) ? text(m.year) : '',
+    year: /^\d{4}$/.test(text(m.year || categoryYear)) ? text(m.year || categoryYear) : '',
     tmdbScore: Number.isFinite(score) && score > 0 && score <= 10 ? score : undefined,
     tmdbId: /^\d+$/.test(text(tmdb.id || m.tmdbId)) ? text(tmdb.id || m.tmdbId) : '',
     tmdbType: ['tv', 'movie'].includes(tmdb.type || m.tmdbType) ? tmdb.type || m.tmdbType : undefined,
     seasonNumber: season !== null && season !== undefined && season !== '' && Number.isSafeInteger(Number(season)) && Number(season) >= 0 ? Number(season) : undefined,
     currentEpisode: text(m.episode_current || m.current_episode || m.currentEpisode),
-    totalEpisodes: text(m.episode_total || m.totalEpisodes),
-    type: text(m.type),
+    totalEpisodes: text(m.episode_total || m.total_episodes || m.totalEpisodes),
+    type: text(m.type) || categoryType || '',
     duration: text(m.time) || text(m.duration),
     description: plainText(m.description || m.content),
     director: names(m.director), cast: castMembers.map(actor => actor.name).join(', '), castMembers,
@@ -64,20 +84,20 @@ export function normalizeMovie(input, fallbackSlug = '', options = {}) {
     categories: Array.isArray(m.categories) ? m.categories.map(text) : categoryNames,
     servers: Array.isArray(rawEpisodes) ? rawEpisodes.map((raw, i) => {
       const s = object(raw);
-      const items = s.server_data;
+      const items = s.server_data || s.items;
       return { name: text(s.server_name || s.name) || `Server ${i + 1}`,
         episodes: Array.isArray(items) ? items.map((rawEpisode, j) => {
           const e = object(rawEpisode);
-          return { name: text(e.name) || `Tập ${j + 1}`, embedUrl: safeUrl(e.link_embed), hlsUrl: safeUrl(e.link_m3u8) };
+          return { name: formatEpisodeName(e.name, j), embedUrl: safeUrl(e.link_embed || e.embed), hlsUrl: safeUrl(e.link_m3u8 || e.m3u8) };
         }) : [] };
     }) : [],
   };
 }
 export function normalizeList(input) {
   const root = object(input), data = root.data ? object(root.data) : root;
-  const p = object(object(data.params).pagination || data.pagination);
-  const explicit = Number(p.totalPages);
-  const computed = Number(p.totalItems) / Number(p.totalItemsPerPage);
+  const p = object(object(data.params).pagination || data.pagination || data.paginate);
+  const explicit = Number(p.totalPages || p.total_page);
+  const computed = Number(p.totalItems ?? p.total_items) / Number(p.totalItemsPerPage ?? p.items_per_page);
   const total = explicit > 0 ? explicit : Number.isFinite(computed) && computed >= 0 ? Math.max(1, Math.ceil(computed)) : null;
   const imageBase = data.APP_DOMAIN_CDN_IMAGE || data.pathImage || root.pathImage || root.APP_DOMAIN_CDN_IMAGE;
   return {

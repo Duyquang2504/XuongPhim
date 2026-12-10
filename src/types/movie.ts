@@ -1,4 +1,5 @@
 export interface Movie {
+  source?: 'kkphim' | 'nguonc';
   slug: string;
   title: string;
   originalTitle: string;

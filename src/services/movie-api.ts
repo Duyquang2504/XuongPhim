@@ -4,6 +4,7 @@ import { apiTarget } from '@/server/upstream.mjs';
 import { normalizeList, normalizeDetail, normalizeTaxonomy } from '@/lib/movie-data.mjs';
 import { catalogs, type CatalogKind } from '@/config/catalog';
 import type { Movie, MovieList } from '@/types/movie';
+import { getNguoncMovie } from './nguonc-api';
 export class MovieNotFoundError extends Error {}
 async function request(path: string): Promise<unknown> {
   const target = apiTarget(new URL('http://local/api' + path), process.env.MOVIE_API_BASE_URL);
@@ -25,10 +26,16 @@ export async function getMovies(path: string): Promise<MovieList> {
 }
 export const getMovie = cache(async (slug: string): Promise<Movie> => {
   if (!/^[a-z0-9-]+$/.test(slug)) throw new MovieNotFoundError('Không tìm thấy phim.');
-  const data = await request('/phim/' + slug);
-  const movie = normalizeDetail(data, slug);
-  if (!movie) throw new MovieNotFoundError('Không tìm thấy phim.');
-  return movie;
+  try {
+    const data = await request('/phim/' + slug);
+    const movie = normalizeDetail(data, slug);
+    if (!movie) throw new MovieNotFoundError('Không tìm thấy phim.');
+    return movie;
+  } catch (error) {
+    const alternate = await getNguoncMovie(slug).catch(() => null);
+    if (alternate) return alternate;
+    throw error;
+  }
 });
 
 export const getCatalogOptions = cache(async () => {

@@ -1,6 +1,6 @@
 "use client";
 import Link from 'next/link';
-import Form from 'next/form';
+import { SearchBox } from './search-box';
 import { AccountButton } from '@/components/account/account-provider';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -53,20 +53,7 @@ export function Header() {
           ))}
         </nav>
         <button className="mobile-search-toggle" aria-label="Mở tìm kiếm" aria-expanded={panel === 'search'} aria-controls="header-search" onClick={() => setPanel('search')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg></button>
-        <Form id="header-search" className="search" action="/tim-kiem" onSubmit={close}>
-          <button className="search-close" type="button" aria-label="Đóng tìm kiếm" onClick={() => { close(); requestAnimationFrame(() => headerRef.current?.querySelector<HTMLButtonElement>('.mobile-search-toggle')?.focus()); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg></button>
-          <input
-            key={query}
-            defaultValue={query}
-            name="q"
-            type="search"
-            placeholder="Tìm bộ phim của bạn…"
-            aria-label="Tìm kiếm phim"
-            maxLength={150}
-            required
-          />
-          <button aria-label="Tìm kiếm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg></button>
-        </Form>
+        <SearchBox key={`${pathname}:${query}`} query={query} onClose={close} />
         <AccountButton open={panel === 'account'} onToggle={() => setPanel(panel === 'account' ? null : 'account')} onClose={close} />
       </div>
       {panel === 'navigation' && <div className="header-panel mobile-navigation-panel" id="mobile-navigation">

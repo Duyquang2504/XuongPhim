@@ -4,5 +4,5 @@ import nextTs from 'eslint-config-next/typescript';
 export default defineConfig([
   ...nextVitals, ...nextTs,
   { rules: { '@next/next/no-img-element': 'off' } },
-  globalIgnores(['.next/**', 'dist/**', 'legacy/**', '.npm-cache/**', 'next-env.d.ts', 'playwright-report/**', 'test-results/**']),
+  globalIgnores(['.next/**', '.next-e2e/**', 'dist/**', 'legacy/**', '.npm-cache/**', 'next-env.d.ts', 'playwright-report/**', 'test-results/**']),
 ]);

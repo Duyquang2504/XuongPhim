@@ -5,9 +5,14 @@ const key = value => value.normalize('NFKC').toLocaleLowerCase('vi').replace(/\s
 export function seriesIdentity(movie) {
   const titleMatch = movie.title.match(marker);
   const originalMatch = movie.originalTitle.match(marker);
-  const season = movie.seasonNumber ?? (titleMatch ? Number(titleMatch[1]) : originalMatch ? Number(originalMatch[1]) : undefined);
+  const slugMatch = movie.slug.match(/-(?:phan|season|mua)-(\d{1,3})$/i);
+  // Names are stronger than upstream metadata, which often defaults to season 1.
+  const television = movie.tmdbType === 'tv' || movie.type === 'series';
+  const numberedTitle = television && movie.title.match(/^(.+\D)\s+(\d{1,3})$/u);
+  const season = titleMatch ? Number(titleMatch[1]) : originalMatch ? Number(originalMatch[1]) :
+    slugMatch ? Number(slugMatch[1]) : numberedTitle ? Number(numberedTitle[2]) : movie.seasonNumber;
   if (season === undefined) return null;
-  const title = clean(movie.title);
+  const title = numberedTitle && !titleMatch ? clean(numberedTitle[1]) : clean(movie.title);
   if (!title) return null;
   return { title, originalTitle: clean(movie.originalTitle), season,
     key: movie.tmdbType === 'tv' && movie.tmdbId ? `tv:${movie.tmdbId}` : `title:${key(title)}` };
@@ -16,12 +21,23 @@ export function seriesIdentity(movie) {
 export function sameSeries(first, second) {
   const a = seriesIdentity(first), b = seriesIdentity(second);
   if (!a || !b) return false;
-  if (first.tmdbType === 'tv' && second.tmdbType === 'tv' && first.tmdbId && second.tmdbId) return first.tmdbId === second.tmdbId;
-  return key(a.title) === key(b.title) && (!a.originalTitle || !b.originalTitle || key(a.originalTitle) === key(b.originalTitle));
+  const originalRoot = value => key(value.split(/[:：]/u)[0]);
+  const titlesMatch = key(a.title) === key(b.title) && (!a.originalTitle || !b.originalTitle || originalRoot(a.originalTitle) === originalRoot(b.originalTitle));
+  if (first.tmdbType === 'tv' && second.tmdbType === 'tv' && first.tmdbId && second.tmdbId) {
+    if (first.tmdbId === second.tmdbId) return true;
+    const unreliableSeason = (first.seasonNumber !== undefined && first.seasonNumber !== a.season) ||
+      (second.seasonNumber !== undefined && second.seasonNumber !== b.season);
+    return unreliableSeason && titlesMatch;
+  }
+  return titlesMatch;
 }
 
 export function sortSeriesParts(movies) {
-  return [...new Map(movies.map(movie => [movie.slug, movie])).values()].sort((a, b) => {
+  const unique = [];
+  for (const movie of movies) {
+    if (!unique.some(part => part.slug === movie.slug || (sameSeries(part, movie) && seriesIdentity(part)?.season === seriesIdentity(movie)?.season))) unique.push(movie);
+  }
+  return unique.sort((a, b) => {
     const first = seriesIdentity(a)?.season ?? Number.MAX_SAFE_INTEGER;
     const second = seriesIdentity(b)?.season ?? Number.MAX_SAFE_INTEGER;
     return first - second || a.title.localeCompare(b.title, 'vi', { numeric: true });

@@ -172,3 +172,21 @@ Tài liệu tham khảo: [Next.js App Router](https://nextjs.org/docs/app), [Rou
 # Đăng nhập và tiếp tục xem
 
 Xem [SUPABASE_SETUP.md](SUPABASE_SETUP.md) để bật đăng nhập Google và lưu tiến độ bằng Supabase trên Vercel.
+
+## Nguồn phát bổ sung
+
+Phần chọn tập trên trang chi tiết và trang xem có hộp chọn Phần / Máy chủ.
+Máy chủ gộp các bản phát KKPhim (KK) và NguồnC (NC), chỉ hiển thị bản có tập phát.
+NguồnC dùng `https://phim.nguonc.com/api/film/{slug}`; có thể đổi origin qua
+`NGUONC_API_BASE_URL` (không thêm `/api`). Phim được đối chiếu bằng slug và danh tính phim.
+Nguồn không có tập hoặc lỗi kết nối được ẩn; URL cũ tự chuyển sang máy chủ còn khả dụng.
+
+Lịch sử xem giữ nguyên bảng Supabase hiện tại: mã server 0–999 dành cho KKPhim,
+1000–1999 dành cho NguồnC. Khoảng mã cố định giúp “Tiếp tục xem” mở đúng nguồn
+mà không phụ thuộc số server của nguồn còn lại. Trình phát nhúng NguồnC chỉ
+nhớ tập đã mở; khả năng lưu phút xem phụ thuộc việc nguồn cung cấp HLS.
+
+Tìm kiếm và kết quả nhanh dùng cả hai nguồn, gộp các bản trùng và ưu tiên phim
+phù hợp với từ khóa. Các trang API NguồnC được gom về cùng kích thước 24 phim
+với KKPhim trước khi ghép kết quả; không bỏ các trang API nằm giữa. Phim chỉ có
+trên NguồnC vẫn mở được trang chi tiết và trình phát hiện tại.

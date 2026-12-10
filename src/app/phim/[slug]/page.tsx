@@ -4,11 +4,13 @@ import { pageMovie } from '@/server/page-movie';
 import { MovieImage } from '@/components/movies/movie-image';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { EpisodeList } from '@/components/player/episode-list';
+import { isFeatureMovie } from '@/lib/movie-data.mjs';
 import { MovieSeasonPicker } from '@/components/player/movie-season-picker';
-import { selectedIndex } from '@/lib/movie-data.mjs';
 import { totalEpisodeCount } from '@/lib/movie-series.mjs';
 import { DetailTabs } from '@/components/movies/detail-tabs';
 import { MovieSynopsis } from '@/components/movies/movie-synopsis';
+import { playbackSelection } from '@/lib/playback-source.mjs';
+import { playbackMovie } from '@/server/playback-movie';
 import type { SearchParams } from '@/types/movie';
 
 type Props = { params: Promise<{ slug: string }>; searchParams: SearchParams };
@@ -23,8 +25,8 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function Detail({ params, searchParams }: Props) {
-  const movie = await pageMovie((await params).slug);
-  const server = selectedIndex((await searchParams).server, movie.servers.length);
+  const selection = playbackSelection((await searchParams).server);
+  const { movie, options, offset, index: server } = await playbackMovie(await pageMovie((await params).slug), selection.nguonc, selection.index);
   const total = totalEpisodeCount(movie);
   const status = movie.status === 'completed' ? 'Hoàn tất' : movie.status === 'ongoing' ? 'Đang phát hành' : movie.currentEpisode || 'Đang cập nhật';
   const typeNames: Record<string, string> = { series:'Phim bộ', single:'Phim lẻ', hoathinh:'Hoạt hình', tvshows:'TV Shows' };
@@ -57,16 +59,15 @@ export default async function Detail({ params, searchParams }: Props) {
           </aside>
           <section className="detail-summary" aria-label="Xem và lưu phim">
           <div className="detail-actions">
-            <Link className="btn primary detail-watch" href={`/xem/${movie.slug}/0?server=${server}`}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6c0-.8.9-1.3 1.6-.9l11 7.4a1 1 0 0 1 0 1.8l-11 7.4c-.7.4-1.6-.1-1.6-.9V4.6Z" /></svg>Xem phim</Link>
+            <Link className="btn primary detail-watch" href={`/xem/${movie.slug}/0?server=${offset + server}`}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6c0-.8.9-1.3 1.6-.9l11 7.4a1 1 0 0 1 0 1.8l-11 7.4c-.7.4-1.6-.1-1.6-.9V4.6Z" /></svg>Xem phim</Link>
             <FavoriteButton movie={movie} />
             {movie.trailerUrl && <a className="detail-trailer" href={movie.trailerUrl} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4" /><path d="m10 9 5 3-5 3V9Z" /></svg>Xem trailer<span className="sr-only"> (mở tab mới)</span></a>}
           </div>
           </section>
           <div className="detail-tabs-column">
             <DetailTabs key={movie.slug} movie={movie} episodes={<>
-              <div className="detail-panel-heading"><h2>Chọn tập, bắt đầu câu chuyện</h2><p>{movie.currentEpisode || 'Danh sách tập và server phát phim'}</p></div>
-              <Suspense fallback={<p className="muted" role="status">Đang tải các phần phim…</p>}><MovieSeasonPicker movie={movie} /></Suspense>
-              <EpisodeList movie={movie} server={server} />
+              {!isFeatureMovie(movie) && <div className="detail-panel-heading"><h2>Chọn tập, bắt đầu câu chuyện</h2><p>{movie.currentEpisode || 'Danh sách tập và server phát phim'}</p></div>}
+              <EpisodeList movie={movie} server={server} offset={offset} options={options} seasons={<Suspense fallback={<p className="muted" role="status">Đang tải các phần phim…</p>}><MovieSeasonPicker movie={movie} /></Suspense>} />
             </>} />
           </div>
         </div>

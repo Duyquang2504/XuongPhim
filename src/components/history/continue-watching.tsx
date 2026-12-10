@@ -7,6 +7,7 @@ import { getSupabase } from '@/lib/supabase';
 import { MovieImage } from '@/components/movies/movie-image';
 import { PosterPlay } from '@/components/movies/poster-play';
 import { normalizeDetail } from '@/lib/movie-data.mjs';
+import { NGUONC_SERVER_OFFSET } from '@/lib/playback-source.mjs';
 
 export type WatchProgress = {
   movie_slug: string; title: string; episode: number; server: number;
@@ -40,7 +41,7 @@ function ContinueCard({ row, onRemove }: { row: WatchProgress; onRemove: (slug: 
       <span className="poster">
         <MovieImage src={poster?.slug === row.movie_slug ? poster.url : ''} alt={row.title} />
         <PosterPlay />
-        <span className="quality">Đang xem</span>
+        <span className="quality">{row.server >= NGUONC_SERVER_OFFSET ? 'NguồnC' : 'KKPhim'}</span>
         <span className="episode">{row.episode_name}</span>
       </span>
       <h3 title={row.title}>{row.title}</h3>
