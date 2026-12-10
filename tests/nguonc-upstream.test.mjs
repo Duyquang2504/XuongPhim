@@ -31,3 +31,29 @@ test('403 diagnostics identify response headers without exposing response bodies
     });
   } finally { console.error = originalError; }
 });
+
+test('search uses the documented compatibility POST after a GET 403', async () => {
+  const calls = [];
+  const data = await requestNguonc('films/search?keyword=hello+world&page=2', undefined, { fetchImpl: async (url, options) => {
+    calls.push({ url: url.href, options });
+    return calls.length === 1 ? new Response('Forbidden', { status: 403 }) : Response.json({ status: 'success', items: [] });
+  } });
+  assert.equal(data.status, 'success');
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].url, 'https://phim.nguonc.com/api/film/search');
+  assert.equal(calls[1].options.method, 'POST');
+  assert.equal(new URLSearchParams(calls[1].options.body).get('keyword'), 'hello world');
+  assert.equal(new URLSearchParams(calls[1].options.body).get('page'), '2');
+});
+
+test('rate limits and detail errors never trigger a search fallback', async () => {
+  const log = console.error;
+  console.error = () => {};
+  try {
+    for (const [path, status] of [['films/search?keyword=test', 429], ['film/test', 403]]) {
+      let calls = 0;
+      await assert.rejects(requestNguonc(path, undefined, { fetchImpl: async () => { calls++; return new Response('', { status }); } }));
+      assert.equal(calls, 1);
+    }
+  } finally { console.error = log; }
+});

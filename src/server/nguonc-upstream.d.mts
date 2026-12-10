@@ -7,4 +7,4 @@ export interface NguoncResponse {
 export function nguoncTarget(path: string, base?: string): URL;
 export function nguoncErrorCode(error: unknown): string;
 export function nguoncErrorDetails(error: unknown): Record<string, string | number | null> | null;
-export function requestNguonc(path: string, base?: string, options?: { fresh?: boolean; fetchImpl?: typeof fetch }): Promise<NguoncResponse | null>;
+export function requestNguonc(path: string, base?: string, options?: { fresh?: boolean; fetchImpl?: typeof fetch; searchMethod?: 'auto' | 'get' | 'post' }): Promise<NguoncResponse | null>;
